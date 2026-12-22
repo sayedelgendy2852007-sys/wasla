@@ -103,7 +103,7 @@ function card(l,ownerTools=false){const img=safeImg(l.image_url);
  ${user?`<button class="alt" data-act="fav" data-id="${l.id}">${favs.has(l.id)?'★ في المفضلة':'☆ مفضلة'}</button>`:''}
  ${(user&&user.id===l.owner_id)||ownerTools?`<button class="alt" data-act="edit" data-id="${l.id}">تعديل</button><button class="danger" data-act="del" data-id="${l.id}">حذف</button>`:''}
  </div></article>`}
-async function loadListings(){const{data,error}=await sb.from('listings').select('*,profiles(display_name,role)').order('created_at',{ascending:false}).limit(200);
+async function loadListings(){const{data,error}=await sb.from('listings').select('*,profiles:profiles!listings_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}).limit(200);
  if(error)return say('خطأ في تحميل العروض: '+error.message);listings=data||[];renderBrowse()}
 function renderBrowse(){const q=$('q').value.trim(),c=$('fCat').value,o=$('fOffer').value,city=$('fCity').value.trim(),g=$('fGrade').value.trim();
  const f=listings.filter(l=>(!c||l.category===c)&&(!o||l.offer_type===o)&&(!city||(l.city||'').includes(city))&&(!g||(l.grade||'').includes(g))&&(!q||JSON.stringify(l).includes(q)));
@@ -164,7 +164,7 @@ async function toggleChat(id){const box=$('chat-'+id);box.classList.toggle('hidd
  box.innerHTML=`<div class="chat">${error?esc(error.message):(data||[]).map(m=>`<p><b>${esc(publicName(m.profiles))}:</b> ${esc(m.body)}</p>`).join('')||'لا رسائل بعد.'}</div>
  <div class="row"><input id="mi-${id}" maxlength="2000" placeholder="اكتب رسالة..."><button data-act="send" data-id="${id}">إرسال</button></div>`}
 async function loadOwner(){if(!isOwner())return say('هذه اللوحة للمالك فقط.');
- const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('id,display_name,role,is_banned,created_at').order('created_at'),sb.from('listings').select('*,profiles(display_name,role)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
+ const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('id,display_name,role,is_banned,created_at').order('created_at'),sb.from('listings').select('*,profiles:profiles!listings_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
  $('ownerStats').innerHTML=[['المستخدمون',us.data?.length||0],['العروض',ls.data?.length||0],['الطلبات',rs.data?.length||0],['الرسائل',ms.data?.length||0]].map(x=>`<div class="stat">${x[1]}<br><small>${x[0]}</small></div>`).join('');
  $('ownerUsers').innerHTML=(us.data||[]).map(p=>`<div class="card"><b>${esc(publicName(p))}</b> <span class="badge">${p.role==='owner'?'👑 مالك':'مستخدم'}</span>${p.is_banned?'<span class="badge">⛔ موقوف</span>':''}
  ${p.role!=='owner'?`<div class="actions"><button class="${p.is_banned?'':'danger'}" data-act="ban" data-id="${p.id}" data-v="${p.is_banned?'0':'1'}">${p.is_banned?'إلغاء الإيقاف':'إيقاف المستخدم'}</button></div>`:''}</div>`).join('');
