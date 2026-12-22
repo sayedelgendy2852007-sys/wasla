@@ -2,201 +2,267 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <title>وصلة — تبادل الكتب والأدوات</title>
 <meta name="description" content="منصة عربية لتبادل الكتب والأدوات المدرسية بين الطلاب">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#f6f7fb;color:#172033}
-header{background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;padding:28px 18px;text-align:center}
-header h1{margin:0;font-size:42px}header p{opacity:.92}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0001}
-button{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font:inherit}button:hover{filter:brightness(1.1)}
-button.alt{background:#e5e7eb;color:#172033}button.danger{background:#dc2626}button.warn{background:#d97706}
-main{max-width:1150px;margin:auto;padding:18px}.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 12px #0001;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.grid .card{margin:0}
-.grid img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#e5e7eb}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0 12px;font:inherit;background:#fff}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.badge{display:inline-block;background:#ecfdf5;color:#065f46;border-radius:99px;padding:2px 10px;font-size:13px;margin:2px}
-.muted{color:#64748b}.hidden{display:none!important}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-#msg{white-space:pre-wrap;background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:10px;margin-bottom:12px}
-.chat{background:#f8fafc;border-radius:12px;padding:10px;max-height:300px;overflow:auto}.chat p{margin:6px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#eff6ff;border-radius:12px;padding:14px;text-align:center;font-size:20px}
-footer{text-align:center;color:#64748b;padding:24px}
+:root{--teal:#0f766e;--teal2:#0b5e57;--blue:#1d4ed8;--ink:#162033;--muted:#52627a;--line:#d7dee9;--bg:#f4f6fa;--red:#b91c1c;--amber:#b45309;--ok:#047857}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,var(--teal2),var(--blue));color:#fff;padding:26px 18px 22px;text-align:center}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px}.logo svg{width:38px;height:38px}header h1{margin:0;font-size:40px;line-height:1.1}header p{margin:8px 0 0;opacity:.94}#who{margin-top:8px;font-weight:600;min-height:24px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px #0f172a14}
+button{min-height:48px;background:var(--teal);color:#fff;border:2px solid transparent;border-radius:12px;padding:10px 18px;cursor:pointer;font:inherit;font-weight:650}button:hover{filter:brightness(1.08)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+button.alt{background:#e8edf4;color:var(--ink)}button.danger{background:var(--red)}button.warn{background:var(--amber)}button.ghost{background:#fff;color:var(--teal2);border-color:var(--teal)}button:disabled{opacity:.55;cursor:not-allowed;filter:none}
+nav button{background:#eef4f3;color:var(--ink)}nav button.active{background:var(--teal);color:#fff}
+main{width:100%;max-width:1150px;margin:auto;padding:18px;flex:1}.card{background:#fff;border:1px solid #e4eaf2;border-radius:18px;padding:18px;box-shadow:0 3px 16px #0f172a0d;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}.grid .card{margin:0;display:flex;flex-direction:column}.grid img,.detail-img{width:100%;height:190px;object-fit:cover;border-radius:14px;background:#e5e7eb}.noimg{height:120px;border-radius:14px;background:linear-gradient(135deg,#e0f2f1,#dbeafe);display:flex;align-items:center;justify-content:center;color:var(--teal2);font-weight:700}
+label{display:block;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1.5px solid #b8c4d4;border-radius:12px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:110px;resize:vertical}input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--red);background:#fff7f7}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}.badge{display:inline-block;background:#ecfdf5;color:#065f46;border-radius:99px;padding:4px 11px;font-size:13px;font-weight:650;margin:2px}.badge.blue{background:#eff6ff;color:#1e40af}.badge.gray{background:#eef2f7;color:#475569}
+.muted{color:var(--muted)}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1 1 auto}.err{color:var(--red);font-size:14px;margin-top:4px;min-height:0}.hint{color:var(--muted);font-size:14px;margin-top:4px}
+#msg{position:sticky;top:76px;z-index:15;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12;padding:13px 15px;border-radius:14px;margin-bottom:14px;font-weight:600}#msg.ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}#msg button{min-height:40px;padding:6px 12px;background:transparent;color:inherit;border-color:currentColor}
+#loader{position:fixed;inset:0;background:#f4f6faf2;z-index:50;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font-weight:700}.spinner{width:52px;height:52px;border-radius:50%;border:6px solid #cbd5e1;border-top-color:var(--teal);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.skel{height:220px;border-radius:18px;background:linear-gradient(100deg,#e8edf4 40%,#f8fafc 50%,#e8edf4 60%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:42px 18px}.empty h3{margin:0 0 8px}.count{font-weight:700;margin:4px 2px 12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.tabs button{background:#e8edf4;color:var(--ink)}.tabs button.active{background:var(--teal);color:#fff}.passwrap{position:relative}.passwrap button{position:absolute;inset-inline-end:6px;top:6px;min-height:38px;padding:6px 12px}.passwrap input{padding-inline-end:92px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:14px}.step{background:#eff6ff;border-radius:14px;padding:12px}.step b{display:block;color:var(--blue);margin-bottom:4px}
+#imgPreview{max-width:320px;width:100%;border-radius:14px;margin-top:10px;border:1px solid var(--line)}
+.chat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px}.bubble{max-width:85%;padding:9px 12px;border-radius:16px;background:#e8edf4;align-self:flex-start}.bubble.me{background:#ccfbf1;align-self:flex-end}.bubble small{display:block;color:var(--muted);margin-top:4px}.chatrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.stat{background:#eff6ff;border-radius:14px;padding:16px;text-align:center;font-size:22px;font-weight:800}.stat small{display:block;font-size:14px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:24px 18px 34px}.detail h2{margin-top:0}.meta{line-height:1.9}.linklike{background:none;color:var(--blue);border:0;min-height:48px;padding:10px 4px;text-decoration:underline}
+@media(max-width:720px){header{padding:20px 14px 16px}header h1{font-size:34px}main{padding:14px 12px 96px}nav{position:fixed;inset-inline:0;bottom:0;top:auto;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 16px #0f172a22}nav button{flex:0 0 auto;min-height:52px;padding:10px 14px;font-size:15px}#msg{top:10px}footer{padding-bottom:96px}.actions button{flex:1 1 42%}.chatrow{grid-template-columns:1fr}.chatrow button{width:100%}}
 </style>
 </head>
 <body>
-<header><h1>🔗 وصلة</h1><p>تبادل الكتب والأدوات المدرسية بين الطلاب — تبادل، إهداء، أو بيع رمزي</p><div id="who"></div></header>
-<nav>
-<button data-view="browse">تصفح العروض</button><button data-view="new">＋ عرض كتاب/أداة</button>
-<button data-view="mine">عروضي</button><button data-view="requests">طلباتي والمحادثات</button>
-<button data-view="favs">⭐ المفضلة</button><button data-view="owner" id="ownerBtn" class="hidden warn">👑 لوحة المالك</button>
-<button data-view="auth" id="authBtn">تسجيل الدخول</button>
+<div id="loader" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div>جارٍ تحميل وصلة…</div></div>
+<header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="11" fill="none" stroke="#fff" stroke-width="5"/><circle cx="31" cy="24" r="11" fill="none" stroke="#bfdbfe" stroke-width="5"/></svg><h1>وصلة</h1></div><p>تبادل الكتب والأدوات المدرسية بين الطلاب — تبادل، إهداء، أو بيع رمزي</p><div id="who" aria-live="polite"></div></header>
+<nav aria-label="التنقل الرئيسي">
+<button data-view="browse">تصفح العروض</button><button data-view="new">عرض كتاب أو أداة</button><button data-view="mine">عروضي</button><button data-view="requests">طلباتي والمحادثات</button><button data-view="favs">المفضلة</button><button data-view="owner" id="ownerBtn" class="hidden">لوحة الإدارة</button><button data-view="auth" id="authBtn">تسجيل الدخول</button>
 </nav>
 <main>
-<div id="msg" class="hidden"></div>
-<section id="view-browse">
+<div id="msg" class="hidden" role="alert"><span id="msgText"></span><button id="msgClose" type="button">إغلاق</button></div>
+<section id="view-browse" aria-labelledby="browseTitle"><h2 id="browseTitle" class="hidden">تصفح العروض</h2>
 <div class="card"><div class="row">
-<input id="q" maxlength="80" placeholder="🔎 ابحث بالاسم أو المادة أو المدينة">
-<select id="fCat"><option value="">كل الأنواع</option><option value="book">كتب</option><option value="tool">أدوات</option></select>
-<select id="fOffer"><option value="">كل طرق العرض</option><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select>
-<input id="fCity" maxlength="80" placeholder="المدينة"><input id="fGrade" maxlength="80" placeholder="الصف الدراسي">
-</div><button id="searchBtn">بحث وتصفية</button></div>
-<div id="listings" class="grid"></div>
+<div><label for="q">البحث</label><input id="q" maxlength="80" placeholder="ابحث بالاسم أو المادة أو المدينة"></div>
+<div><label for="fCat">النوع</label><select id="fCat"><option value="">كل الأنواع</option><option value="book">كتب</option><option value="tool">أدوات</option></select></div>
+<div><label for="fOffer">طريقة العرض</label><select id="fOffer"><option value="">كل طرق العرض</option><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select></div>
+<div><label for="fCity">المدينة</label><input id="fCity" maxlength="80" placeholder="مثال: القاهرة"></div>
+<div><label for="fGrade">الصف الدراسي</label><input id="fGrade" maxlength="80" placeholder="مثال: الأول الثانوي"></div>
+</div><div class="actions"><button id="searchBtn" type="button">بحث وتصفية</button><button id="clearFilters" type="button" class="alt">مسح الفلاتر</button></div></div>
+<div id="resultCount" class="count" aria-live="polite"></div><div id="listings" class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </section>
-<section id="view-auth" class="hidden"><div class="card">
-<h2>تسجيل الدخول / إنشاء حساب</h2>
-<label>الاسم (عند إنشاء حساب)</label><input id="aName" maxlength="80" autocomplete="name">
-<label>البريد الإلكتروني</label><input id="aEmail" type="email" maxlength="254" autocomplete="email" required>
-<label>كلمة المرور (8 أحرف على الأقل)</label><input id="aPass" type="password" minlength="8" maxlength="72" autocomplete="current-password" required>
-<div class="actions"><button id="loginBtn">دخول</button><button id="signupBtn" class="alt">إنشاء حساب</button>
-<button id="googleBtn" class="alt">الدخول بـ Google</button><button id="logoutBtn" class="danger hidden">تسجيل الخروج</button></div>
-<p class="muted">بعد إنشاء الحساب قد تحتاج تأكيد بريدك من رسالة تصلك، ثم سجّل الدخول.</p>
-</div></section>
-<section id="view-new" class="hidden"><div class="card">
+<section id="view-detail" class="hidden"><div id="detailBox"></div></section>
+<section id="view-auth" class="hidden">
+<div id="authForms" class="card"><h2 id="authTitle">تسجيل الدخول</h2>
+<div class="tabs" role="tablist"><button id="tabLogin" type="button" class="active">دخول</button><button id="tabSignup" type="button">إنشاء حساب</button></div>
+<form id="authForm" novalidate>
+<div id="nameWrap" class="hidden"><label for="aName">الاسم الظاهر</label><input id="aName" maxlength="80" autocomplete="name" placeholder="مثال: أحمد محمد"><div class="err" data-err="aName"></div></div>
+<label for="aEmail">البريد الإلكتروني</label><input id="aEmail" type="email" maxlength="254" autocomplete="email" dir="ltr" placeholder="name@example.com"><div class="err" data-err="aEmail"></div>
+<label for="aPass">كلمة المرور</label><div class="passwrap"><input id="aPass" type="password" minlength="8" maxlength="72" autocomplete="current-password"><button type="button" class="alt" data-toggle-pass="aPass">إظهار</button></div><div class="hint" id="passHint">8 أحرف على الأقل.</div><div class="err" data-err="aPass"></div>
+<div id="confirmWrap" class="hidden"><label for="aPass2">تأكيد كلمة المرور</label><div class="passwrap"><input id="aPass2" type="password" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" class="alt" data-toggle-pass="aPass2">إظهار</button></div><div class="err" data-err="aPass2"></div></div>
+<div class="actions"><button id="authSubmit" type="submit">دخول</button></div>
+<button id="forgotBtn" type="button" class="linklike">نسيت كلمة المرور؟</button>
+<p class="muted">بعد إنشاء الحساب قد تصلك رسالة تأكيد على بريدك؛ أكّدها ثم سجّل الدخول.</p></form>
+<form id="forgotForm" class="hidden" novalidate><h3>استعادة كلمة المرور</h3><label for="rEmail">البريد الإلكتروني</label><input id="rEmail" type="email" maxlength="254" autocomplete="email" dir="ltr"><div class="err" data-err="rEmail"></div><div class="actions"><button type="submit">إرسال رابط الاستعادة</button><button type="button" id="forgotBack" class="alt">رجوع</button></div></form>
+<form id="resetForm" class="hidden" novalidate><h3>تعيين كلمة مرور جديدة</h3><label for="nPass">كلمة المرور الجديدة</label><div class="passwrap"><input id="nPass" type="password" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" class="alt" data-toggle-pass="nPass">إظهار</button></div><div class="err" data-err="nPass"></div><label for="nPass2">تأكيد كلمة المرور الجديدة</label><input id="nPass2" type="password" minlength="8" maxlength="72" autocomplete="new-password"><div class="err" data-err="nPass2"></div><div class="actions"><button type="submit">حفظ كلمة المرور</button></div></form>
+</div>
+<div id="accountBox" class="card hidden"><h2>حسابي</h2><p class="meta">البريد الإلكتروني: <b id="accEmail" dir="ltr"></b><br>حالة الحساب: <b id="accState"></b></p>
+<form id="profileForm" novalidate><label for="pName">الاسم الظاهر</label><input id="pName" maxlength="80" autocomplete="name"><div class="err" data-err="pName"></div><label for="pCity">المدينة</label><input id="pCity" maxlength="80" autocomplete="address-level2"><div class="err" data-err="pCity"></div><div class="actions"><button type="submit">حفظ بياناتي</button><button type="button" id="myOffersBtn" class="alt">عروضي</button><button type="button" id="logoutBtn" class="danger">تسجيل الخروج</button></div></form></div>
+</section>
+<section id="view-new" class="hidden"><form id="listingForm" class="card" novalidate>
 <h2 id="formTitle">عرض كتاب أو أداة</h2><input type="hidden" id="lId">
-<label>الاسم *</label><input id="lTitle" maxlength="120" required>
-<div class="row"><div><label>النوع</label><select id="lCat"><option value="book">كتاب</option><option value="tool">أداة</option></select></div>
-<div><label>طريقة العرض</label><select id="lOffer"><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select></div>
-<div><label>الحالة</label><select id="lCond"><option value="new">جديد</option><option value="excellent">ممتازة</option><option value="good">جيدة</option><option value="used">مستعملة</option></select></div></div>
-<div class="row"><div><label>الصف</label><input id="lGrade" maxlength="80" placeholder="مثال: الصف الثالث الثانوي"></div>
-<div><label>المادة</label><input id="lSubject" maxlength="80" placeholder="رياضيات، فيزياء..."></div>
-<div><label>المدينة *</label><input id="lCity" maxlength="80" required></div>
-<div><label>السعر الرمزي (جنيه)</label><input id="lPrice" type="number" min="0" max="100000" step="any"></div></div>
-<label>الوصف</label><textarea id="lDesc" maxlength="2000" rows="4"></textarea>
-<label>صورة (JPG/PNG/WebP/GIF — بحد أقصى 5MB)</label><input id="lImg" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-<button id="saveListing">نشر العرض</button>
-</div></section>
+<div class="steps"><div class="step"><b>الخطوة 1</b>صف الكتاب أو الأداة بوضوح.</div><div class="step"><b>الخطوة 2</b>حدّد الصف والمادة والمدينة.</div><div class="step"><b>الخطوة 3</b>أضف صورة واضحة إن أمكن ثم انشر.</div></div>
+<label for="lTitle">اسم الكتاب أو الأداة *</label><input id="lTitle" maxlength="120" placeholder="مثال: كتاب الرياضيات — الصف الأول الثانوي"><div class="err" data-err="lTitle"></div>
+<div class="row"><div><label for="lCat">النوع</label><select id="lCat"><option value="book">كتاب</option><option value="tool">أداة</option></select></div>
+<div><label for="lOffer">طريقة العرض</label><select id="lOffer"><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select></div>
+<div><label for="lCond">الحالة</label><select id="lCond"><option value="new">جديد</option><option value="excellent">ممتازة</option><option value="good">جيدة</option><option value="used">مستعملة</option></select></div></div>
+<div class="row"><div><label for="lGrade">الصف الدراسي *</label><input id="lGrade" maxlength="80" placeholder="مثال: الصف الثالث الثانوي"><div class="err" data-err="lGrade"></div></div>
+<div><label for="lSubject">المادة *</label><input id="lSubject" maxlength="80" placeholder="مثال: رياضيات"><div class="err" data-err="lSubject"></div></div>
+<div><label for="lCity">المدينة *</label><input id="lCity" maxlength="80" placeholder="مثال: القاهرة"><div class="err" data-err="lCity"></div></div>
+<div id="priceWrap" class="hidden"><label for="lPrice">السعر الرمزي بالجنيه *</label><input id="lPrice" type="number" min="1" max="100000" step="any" inputmode="decimal"><div class="err" data-err="lPrice"></div></div></div>
+<label for="lDesc">الوصف</label><textarea id="lDesc" maxlength="2000" placeholder="اذكر الطبعة والحالة وأي ملاحظات مهمة…"></textarea><div class="hint"><span id="descCount">0</span> / 2000 حرف</div>
+<label for="lImg">صورة العرض</label><input id="lImg" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="hint">JPG أو PNG أو WebP أو GIF، بحد أقصى 5 ميغابايت.</div><div class="err" data-err="lImg"></div><img id="imgPreview" class="hidden" alt="معاينة صورة العرض"><div class="actions"><button type="button" id="removeImg" class="alt hidden">إزالة الصورة المختارة</button></div>
+<div class="actions"><button id="saveListing" type="submit">نشر العرض</button><button id="cancelEdit" type="button" class="alt hidden">إلغاء التعديل</button></div>
+</form></section>
 <section id="view-mine" class="hidden"><h2>عروضي</h2><div id="myListings" class="grid"></div></section>
 <section id="view-favs" class="hidden"><h2>المفضلة</h2><div id="favListings" class="grid"></div></section>
 <section id="view-requests" class="hidden"><h2>طلباتي والمحادثات</h2><div id="myRequests"></div></section>
-<section id="view-owner" class="hidden"><h2>👑 لوحة تحكم المالك</h2>
-<div id="ownerStats" class="stats"></div>
-<h3>كل المستخدمين</h3><div id="ownerUsers"></div>
-<h3>كل العروض</h3><div id="ownerListings" class="grid"></div>
-<h3>كل الطلبات والمحادثات (للإشراف)</h3><div id="ownerRequests"></div></section>
+<section id="view-owner" class="hidden"><h2>لوحة الإدارة</h2><div id="ownerStats" class="stats"></div><h3>كل المستخدمين</h3><div id="ownerUsers"></div><h3>كل العروض</h3><div id="ownerListings" class="grid"></div><h3>كل الطلبات والمحادثات للإشراف</h3><div id="ownerRequests"></div></section>
 </main>
-<footer>وصلة © — منصة مجانية لتبادل الكتب والأدوات</footer>
+<footer>وصلة — منصة مجانية لتبادل الكتب والأدوات المدرسية</footer>
 <script>
 const SUPABASE_URL='https://fumdcvdqdktzkwtpcgwn.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_8A9bvb0aaBcnpxZLFnsS_Q_GIK5QNSj';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let user=null,profile=null,listings=[],favs=new Set();
+let user=null,profile=null,listings=[],favs=new Set(),myRequestListings=new Set(),authMode='login',refreshing=false,msgTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
-const isOwner=()=>!!user&&profile?.role==='owner';
+const isAdmin=()=>!!user&&profile?.role==='owner';
 const publicName=p=>!p?'مستخدم':(p.role==='owner'?'إدارة وصلة':(p.display_name||'مستخدم'));
-function say(t){const m=$('msg');m.textContent=t;m.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-function show(v){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$('view-'+v).classList.remove('hidden');
- if(v==='mine')renderMine();if(v==='favs')renderFavs();if(v==='requests')loadRequests();if(v==='owner')loadOwner();}
+const fmtDate=d=>{try{return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'}).format(new Date(d))}catch(e){return ''}};
+const fmtTime=d=>{try{return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(d))}catch(e){return ''}};
+function errAr(error){const m=String(error?.message||error||'').toLowerCase();
+ if(m.includes('invalid login credentials'))return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+ if(m.includes('email not confirmed'))return 'لم يتم تأكيد بريدك بعد. افتح رسالة التأكيد ثم حاول الدخول.';
+ if(m.includes('already registered')||m.includes('already exists'))return 'هذا البريد مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.';
+ if(m.includes('password should be')||m.includes('weak password'))return 'كلمة المرور قصيرة أو ضعيفة. استخدم 8 أحرف على الأقل.';
+ if(m.includes('invalid format')||m.includes('validate email')||m.includes('invalid email'))return 'صيغة البريد الإلكتروني غير صحيحة.';
+ if(m.includes('rate limit')||m.includes('too many'))return 'محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مجددًا.';
+ if(m.includes('duplicate')||m.includes('unique'))return 'هذا الإجراء مسجل بالفعل، ولم يتم تكراره.';
+ if(m.includes('row-level security')||m.includes('permission')||m.includes('not authorized'))return 'ليست لديك صلاحية تنفيذ هذا الإجراء.';
+ if(m.includes('failed to fetch')||m.includes('network'))return 'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مجددًا.';
+ if(m.includes('file size')||m.includes('too large'))return 'حجم الصورة أكبر من الحد المسموح.';
+ return 'حدث خطأ غير متوقع. حاول مجددًا بعد قليل.'}
+function say(t,ok=false){const m=$('msg');$('msgText').textContent=t;m.className=ok?'ok':'';clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add('hidden'),7000)}
+$('msgClose').onclick=()=>$('msg').classList.add('hidden');
+function setErr(id,t){const e=document.querySelector('[data-err="'+id+'"]');if(e)e.textContent=t||'';const f=$(id);if(f)f.setAttribute('aria-invalid',t?'true':'false');return !t}
+function firstBad(ids){const id=ids.find(x=>$(x)?.getAttribute('aria-invalid')==='true');if(id)$(id).focus()}
+function busy(btn,on,label){if(!btn)return;if(on){btn.dataset.old=btn.textContent;btn.textContent=label||'جارٍ التنفيذ…';btn.disabled=true}else{btn.textContent=btn.dataset.old||btn.textContent;btn.disabled=false}}
+const OFFER={exchange:'تبادل',gift:'إهداء',symbolic_sale:'بيع رمزي'},CAT={book:'كتاب',tool:'أداة'},COND={new:'جديد',excellent:'ممتازة',good:'جيدة',used:'مستعملة'},ST={available:'متاح',reserved:'محجوز',done:'تم التبادل',pending:'قيد الانتظار',accepted:'مقبول',rejected:'مرفوض',completed:'مكتمل'};
+function show(v,push=true){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));const sec=$('view-'+v);if(!sec)return;$('msg').classList.add('hidden');sec.classList.remove('hidden');
+ document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(v==='detail'&&b.dataset.view==='browse')));
+ if(push&&location.hash!=='#'+v)history.pushState(null,'','#'+v);
+ if(v==='mine')renderMine();if(v==='favs')renderFavs();if(v==='requests')loadRequests();if(v==='owner')loadOwner();if(v==='auth')renderAuth();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
-const OFFER={exchange:'تبادل',gift:'إهداء',symbolic_sale:'بيع رمزي'},CAT={book:'📚 كتاب',tool:'🧰 أداة'},
-COND={new:'جديد',excellent:'ممتازة',good:'جيدة',used:'مستعملة'},ST={available:'متاح',reserved:'محجوز',done:'تم التبادل',pending:'قيد الانتظار',accepted:'مقبول',rejected:'مرفوض',completed:'مكتمل'};
-function card(l,ownerTools=false){const img=safeImg(l.image_url);
- return `<article class="card">${img?`<img src="${esc(img)}" alt="">`:''}<h3>${esc(l.title)}</h3>
- <span class="badge">${CAT[l.category]||''}</span><span class="badge">${OFFER[l.offer_type]||''}</span><span class="badge">${ST[l.status]||esc(l.status)}</span>
- <p>${esc(l.description||'')}</p><p class="muted">الصف: ${esc(l.grade||'—')} | المادة: ${esc(l.subject||'—')}<br>الحالة: ${COND[l.condition]||esc(l.condition)} | المدينة: ${esc(l.city)}${l.price?`<br>السعر: ${esc(l.price)} جنيه`:''}<br>صاحب العرض: ${esc(publicName(l.profiles))}</p>
- <div class="actions">
- ${user&&user.id!==l.owner_id?`<button data-act="request" data-id="${l.id}">طلب تبادل</button>`:''}
- ${user?`<button class="alt" data-act="fav" data-id="${l.id}">${favs.has(l.id)?'★ في المفضلة':'☆ مفضلة'}</button>`:''}
- ${(user&&user.id===l.owner_id)||ownerTools?`<button class="alt" data-act="edit" data-id="${l.id}">تعديل</button><button class="danger" data-act="del" data-id="${l.id}">حذف</button>`:''}
- </div></article>`}
+window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
+function route(){const h=location.hash.slice(1);if(h.startsWith('listing-')){openDetail(h.slice(8),false);return}show(['browse','new','mine','requests','favs','owner','auth'].includes(h)?h:'browse',false)}
+function requestBtn(l){if(!user)return '<button data-act="needauth">سجّل الدخول للطلب</button>';if(user.id===l.owner_id)return '';if(myRequestListings.has(l.id))return '<button disabled>تم إرسال طلبك</button>';if(l.status!=='available')return '<button disabled>العرض غير متاح</button>';return '<button data-act="request" data-id="'+l.id+'">طلب تبادل</button>'}
+function card(l,tools=false){const img=safeImg(l.image_url);const fav=favs.has(l.id);
+ return '<article class="card">'+(img?'<img src="'+esc(img)+'" alt="صورة '+esc(l.title)+'">':'<div class="noimg">'+esc(CAT[l.category]||'عرض')+'</div>')+
+ '<h3>'+esc(l.title)+'</h3><div><span class="badge">'+esc(CAT[l.category]||'')+'</span><span class="badge blue">'+esc(OFFER[l.offer_type]||'')+'</span><span class="badge gray">'+esc(ST[l.status]||l.status)+'</span></div>'+
+ '<p>'+esc((l.description||'').slice(0,160))+'</p><p class="muted meta">الصف: '+esc(l.grade||'غير محدد')+'<br>المادة: '+esc(l.subject||'غير محددة')+'<br>المدينة: '+esc(l.city||'')+(l.offer_type==='symbolic_sale'&&l.price?'<br>السعر الرمزي: '+esc(l.price)+' جنيه':'')+'<br>صاحب العرض: '+esc(publicName(l.profiles))+'<br>نُشر في '+esc(fmtDate(l.created_at))+'</p>'+
+ '<div class="actions"><button class="ghost" data-act="detail" data-id="'+l.id+'">التفاصيل</button>'+requestBtn(l)+
+ (user?'<button class="alt" data-act="fav" data-id="'+l.id+'" aria-pressed="'+fav+'">'+(fav?'إزالة من المفضلة':'أضف إلى المفضلة')+'</button>':'')+
+ ((user&&user.id===l.owner_id)||tools?'<button class="alt" data-act="edit" data-id="'+l.id+'">تعديل</button><button class="danger" data-act="del" data-id="'+l.id+'">حذف</button>':'')+'</div></article>'}
+function openDetail(id,push=true){const l=listings.find(x=>String(x.id)===String(id));if(!l){say('تعذر العثور على هذا العرض.');show('browse',push);return}
+ const img=safeImg(l.image_url);
+ $('detailBox').innerHTML='<article class="card detail"><button class="alt" data-act="back">رجوع إلى العروض</button><h2>'+esc(l.title)+'</h2>'+(img?'<img class="detail-img" src="'+esc(img)+'" alt="صورة '+esc(l.title)+'">':'<div class="noimg">لا توجد صورة لهذا العرض</div>')+
+ '<p><span class="badge">'+esc(CAT[l.category]||'')+'</span><span class="badge blue">'+esc(OFFER[l.offer_type]||'')+'</span><span class="badge gray">'+esc(ST[l.status]||l.status)+'</span></p><p>'+esc(l.description||'لا يوجد وصف إضافي.')+'</p>'+
+ '<p class="meta">الصف الدراسي: <b>'+esc(l.grade||'غير محدد')+'</b><br>المادة: <b>'+esc(l.subject||'غير محددة')+'</b><br>الحالة: <b>'+esc(COND[l.condition]||l.condition||'غير محددة')+'</b><br>المدينة: <b>'+esc(l.city||'')+'</b>'+(l.offer_type==='symbolic_sale'&&l.price?'<br>السعر الرمزي: <b>'+esc(l.price)+' جنيه</b>':'')+'<br>صاحب العرض: <b>'+esc(publicName(l.profiles))+'</b><br>تاريخ النشر: <b>'+esc(fmtDate(l.created_at))+'</b></p>'+
+ (user&&user.id!==l.owner_id&&!myRequestListings.has(l.id)&&l.status==='available'?'<label for="reqMsg">رسالة لصاحب العرض</label><textarea id="reqMsg" maxlength="1000" placeholder="عرّف بنفسك واذكر ما يمكنك تبادله…"></textarea>':'')+
+ '<div class="actions">'+requestBtn(l)+(user?'<button class="alt" data-act="fav" data-id="'+l.id+'" aria-pressed="'+favs.has(l.id)+'">'+(favs.has(l.id)?'إزالة من المفضلة':'أضف إلى المفضلة')+'</button>':'')+'</div></article>';
+ show('detail',false);if(push)history.pushState(null,'','#listing-'+l.id)}
 async function loadListings(){const{data,error}=await sb.from('listings').select('*,profiles:profiles!listings_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}).limit(200);
- if(error)return say('خطأ في تحميل العروض: '+error.message);listings=data||[];renderBrowse()}
+ if(error){say('تعذر تحميل العروض. '+errAr(error));listings=[]}else listings=data||[];renderBrowse();renderMine();renderFavs()}
 function renderBrowse(){const q=$('q').value.trim(),c=$('fCat').value,o=$('fOffer').value,city=$('fCity').value.trim(),g=$('fGrade').value.trim();
- const f=listings.filter(l=>(!c||l.category===c)&&(!o||l.offer_type===o)&&(!city||(l.city||'').includes(city))&&(!g||(l.grade||'').includes(g))&&(!q||JSON.stringify(l).includes(q)));
- $('listings').innerHTML=f.length?f.map(l=>card(l)).join(''):'<p>لا توجد عروض مطابقة بعد. كن أول من ينشر!</p>'}
-$('searchBtn').onclick=renderBrowse;$('q').oninput=renderBrowse;
-function renderMine(){$('myListings').innerHTML=user?listings.filter(l=>l.owner_id===user.id).map(l=>card(l)).join('')||'<p>لا عروض لك بعد.</p>':'<p>سجّل الدخول أولًا.</p>'}
-function renderFavs(){$('favListings').innerHTML=listings.filter(l=>favs.has(l.id)).map(l=>card(l)).join('')||'<p>المفضلة فارغة.</p>'}
+ const f=listings.filter(l=>(!c||l.category===c)&&(!o||l.offer_type===o)&&(!city||(l.city||'').includes(city))&&(!g||(l.grade||'').includes(g))&&(!q||[l.title,l.subject,l.city,l.grade,l.description].join(' ').includes(q)));
+ $('resultCount').textContent=f.length?('عدد العروض المطابقة: '+f.length):'';
+ $('listings').innerHTML=f.length?f.map(l=>card(l)).join(''):'<div class="card empty"><h3>لا توجد عروض مطابقة</h3><p class="muted">جرّب تغيير البحث أو مسح الفلاتر.</p><button data-act="clear">مسح الفلاتر</button></div>'}
+function clearFilters(){['q','fCity','fGrade'].forEach(id=>$(id).value='');$('fCat').value='';$('fOffer').value='';renderBrowse()}
+$('searchBtn').onclick=renderBrowse;$('clearFilters').onclick=clearFilters;['q','fCity','fGrade'].forEach(id=>$(id).addEventListener('input',renderBrowse));['fCat','fOffer'].forEach(id=>$(id).addEventListener('change',renderBrowse));
+function emptyBox(t,btn){return '<div class="card empty"><h3>'+t+'</h3>'+(btn||'')+'</div>'}
+function renderMine(){const mine=user?listings.filter(l=>l.owner_id===user.id):[];$('myListings').innerHTML=!user?emptyBox('سجّل الدخول لعرض عروضك','<button data-act="needauth">تسجيل الدخول</button>'):mine.length?mine.map(l=>card(l)).join(''):emptyBox('لا توجد عروض لك بعد','<button data-act="gonew">انشر أول عرض</button>')}
+function renderFavs(){const f=listings.filter(l=>favs.has(l.id));$('favListings').innerHTML=f.length?f.map(l=>card(l)).join(''):emptyBox('المفضلة فارغة','<button data-act="gobrowse">تصفح العروض</button>')}
 async function loadFavs(){favs=new Set();if(!user)return;const{data}=await sb.from('favorites').select('listing_id').eq('user_id',user.id);(data||[]).forEach(x=>favs.add(x.listing_id))}
-async function refreshAuth(){const{data}=await sb.auth.getSession();user=data.session?.user||null;profile=null;
- if(user){const{data:p}=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).single();profile=p;
-  if(!profile){await sb.from('profiles').insert({id:user.id,display_name:'مستخدم'});
-   const{data:p2}=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).single();profile=p2}}
- $('who').textContent=user?(isOwner()?'مرحبًا بك 👑 (المالك)':'مرحبًا '+(profile?.display_name||'بك')+(profile?.is_banned?' — حسابك موقوف':'')):'';
- $('ownerBtn').classList.toggle('hidden',!isOwner());$('logoutBtn').classList.toggle('hidden',!user);
- $('authBtn').textContent=user?'حسابي':'تسجيل الدخول';await loadFavs();await loadListings()}
-$('signupBtn').onclick=async()=>{const email=$('aEmail').value.trim(),password=$('aPass').value;
- const{data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:$('aName').value.trim().slice(0,80)},emailRedirectTo:location.origin}});
- say(error?('خطأ: '+error.message):(data.session?'تم إنشاء حسابك ودخولك بنجاح ✅':'تم إنشاء الحساب ✅ أكّد بريدك من الرسالة التي وصلتك ثم سجّل الدخول.'));refreshAuth()};
-$('loginBtn').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('aEmail').value.trim(),password:$('aPass').value});
- say(error?('خطأ في الدخول: '+error.message):'تم تسجيل الدخول ✅');await refreshAuth();if(!error)show(isOwner()?'owner':'browse')};
-$('googleBtn').onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});
- if(error)say('دخول Google غير مفعّل بعد: '+error.message)};
-$('logoutBtn').onclick=async()=>{await sb.auth.signOut();await refreshAuth();show('browse');say('تم تسجيل الخروج')};
-$('saveListing').onclick=async()=>{if(!user)return say('سجّل الدخول أولًا لنشر عرض.'),show('auth');
- if(profile?.is_banned&&!isOwner())return say('حسابك موقوف من الإدارة.');
- let image_url=listings.find(l=>l.id===$('lId').value)?.image_url||null;const file=$('lImg').files[0];
- if(file){if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))return say('نوع الصورة غير مسموح.');
-  if(file.size>5*1024*1024)return say('الصورة أكبر من 5MB.');
-  const path=user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-60);
-  const{error:ue}=await sb.storage.from('listing-images').upload(path,file,{contentType:file.type});
-  if(ue)return say('خطأ رفع الصورة: '+ue.message);
-  image_url=sb.storage.from('listing-images').getPublicUrl(path).data.publicUrl}
- const row={owner_id:user.id,title:$('lTitle').value.trim().slice(0,120),category:$('lCat').value,offer_type:$('lOffer').value,
- condition:$('lCond').value,grade:$('lGrade').value.trim().slice(0,80),subject:$('lSubject').value.trim().slice(0,80),
- city:$('lCity').value.trim().slice(0,80),price:$('lPrice').value?Number($('lPrice').value):null,
- description:$('lDesc').value.trim().slice(0,2000),image_url};
- if(row.title.length<3||row.city.length<2)return say('أدخل اسمًا (3 أحرف+) ومدينة.');
- const id=$('lId').value;let error;
- if(id){const r=await sb.from('listings').update(row).eq('id',id);error=r.error}
- else{const r=await sb.from('listings').insert(row);error=r.error}
- if(error)return say('خطأ: '+error.message);
- $('lId').value='';$('formTitle').textContent='عرض كتاب أو أداة';say('تم نشر/حفظ العرض بنجاح ✅');await loadListings();show('browse')};
-async function loadRequestsInto(el,all=false){if(!user){el.innerHTML='<p>سجّل الدخول أولًا.</p>';return}
+async function loadMyRequestIds(){myRequestListings=new Set();if(!user)return;const{data}=await sb.from('requests').select('listing_id,status').eq('requester_id',user.id);(data||[]).filter(r=>r.status!=='rejected').forEach(r=>myRequestListings.add(r.listing_id))}
+function renderAuth(){const logged=!!user;$('authForms').classList.toggle('hidden',logged);$('accountBox').classList.toggle('hidden',!logged);
+ if(logged){$('accEmail').textContent=user.email||'';$('accState').textContent=profile?.is_banned&&!isAdmin()?'موقوف':'نشط';$('pName').value=profile?.display_name||'';$('pCity').value=profile?.city||''}}
+async function refreshAuth(){if(refreshing)return;refreshing=true;try{const{data}=await sb.auth.getSession();user=data.session?.user||null;profile=null;
+ if(user){let r=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).maybeSingle();profile=r.data;
+  if(!profile){const name=user.user_metadata?.display_name||'مستخدم';await sb.from('profiles').insert({id:user.id,display_name:name});r=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).maybeSingle();profile=r.data}}
+ $('who').textContent=user?('مرحبًا '+(profile?.display_name||'بك')+(profile?.is_banned&&!isAdmin()?' — حسابك موقوف':'')):'';
+ $('ownerBtn').classList.toggle('hidden',!isAdmin());$('authBtn').textContent=user?'حسابي':'تسجيل الدخول';renderAuth();await loadFavs();await loadMyRequestIds();await loadListings();
+ }finally{refreshing=false;$('loader').classList.add('hidden')}}
+function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('tabLogin').classList.toggle('active',!signup);$('tabSignup').classList.toggle('active',signup);$('nameWrap').classList.toggle('hidden',!signup);$('confirmWrap').classList.toggle('hidden',!signup);$('forgotBtn').classList.toggle('hidden',signup);$('authTitle').textContent=signup?'إنشاء حساب جديد':'تسجيل الدخول';$('authSubmit').textContent=signup?'إنشاء الحساب':'دخول';$('aPass').autocomplete=signup?'new-password':'current-password';['aName','aEmail','aPass','aPass2'].forEach(id=>setErr(id,''))}
+$('tabLogin').onclick=()=>setAuthMode('login');$('tabSignup').onclick=()=>setAuthMode('signup');
+document.querySelectorAll('[data-toggle-pass]').forEach(b=>b.onclick=()=>{const f=$(b.dataset.togglePass);const showPass=f.type==='password';f.type=showPass?'text':'password';b.textContent=showPass?'إخفاء':'إظهار';f.focus()});
+const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('aName').value.trim(),email=$('aEmail').value.trim(),pass=$('aPass').value,pass2=$('aPass2').value;let ok=true;
+ if(authMode==='signup')ok=setErr('aName',name.length>=2?'':'أدخل اسمًا من حرفين على الأقل.')&&ok;
+ ok=setErr('aEmail',validEmail(email)?'':'أدخل بريدًا إلكترونيًا صحيحًا.')&&ok;
+ ok=setErr('aPass',pass.length>=8?'':'كلمة المرور يجب أن تكون 8 أحرف على الأقل.')&&ok;
+ if(authMode==='signup')ok=setErr('aPass2',pass2===pass?'':'تأكيد كلمة المرور غير مطابق.')&&ok;
+ if(!ok){firstBad(['aName','aEmail','aPass','aPass2']);say('راجع الحقول المميزة بالأحمر ثم حاول مجددًا.');return}
+ const btn=$('authSubmit');busy(btn,true,authMode==='signup'?'جارٍ إنشاء الحساب…':'جارٍ تسجيل الدخول…');
+ try{if(authMode==='signup'){const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
+   if(error)say(errAr(error));else if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)say('هذا البريد مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.');
+   else if(data.session){say('تم إنشاء حسابك وتسجيل دخولك بنجاح.',true);await refreshAuth();show('browse')}else say('تم إنشاء الحساب. أكّد بريدك من الرسالة التي وصلتك، ثم سجّل الدخول.',true)}
+  else{const{error}=await sb.auth.signInWithPassword({email,password:pass});if(error)say(errAr(error));else{say('تم تسجيل الدخول بنجاح.',true);await refreshAuth();show(isAdmin()?'owner':'browse')}}}
+ finally{busy(btn,false)}});
+$('forgotBtn').onclick=()=>{$('authForm').classList.add('hidden');$('forgotForm').classList.remove('hidden');$('rEmail').value=$('aEmail').value;$('rEmail').focus()};
+$('forgotBack').onclick=()=>{$('forgotForm').classList.add('hidden');$('authForm').classList.remove('hidden')};
+$('forgotForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('rEmail').value.trim();if(!setErr('rEmail',validEmail(email)?'':'أدخل بريدًا إلكترونيًا صحيحًا.'))return;
+ const btn=e.target.querySelector('button[type=submit]');busy(btn,true,'جارٍ الإرسال…');const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});busy(btn,false);
+ say(error?errAr(error):'إذا كان البريد مسجلًا، ستصلك رسالة لاستعادة كلمة المرور.',!error)});
+$('resetForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('nPass').value,p2=$('nPass2').value;let ok=setErr('nPass',p.length>=8?'':'كلمة المرور يجب أن تكون 8 أحرف على الأقل.');ok=setErr('nPass2',p2===p?'':'تأكيد كلمة المرور غير مطابق.')&&ok;if(!ok)return;
+ const{error}=await sb.auth.updateUser({password:p});if(error)say(errAr(error));else{say('تم تغيير كلمة المرور بنجاح.',true);$('resetForm').classList.add('hidden');await refreshAuth();show('browse')}});
+$('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!user)return;const name=$('pName').value.trim(),city=$('pCity').value.trim();let ok=setErr('pName',name.length>=2?'':'أدخل اسمًا من حرفين على الأقل.');ok=setErr('pCity',city.length>=2?'':'أدخل اسم المدينة.')&&ok;if(!ok)return;
+ const{error}=await sb.from('profiles').update({display_name:name,city}).eq('id',user.id);if(error)say(errAr(error));else{say('تم حفظ بياناتك.',true);await refreshAuth()}});
+$('myOffersBtn').onclick=()=>show('mine');
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;profile=null;await refreshAuth();show('browse');say('تم تسجيل الخروج.',true)};
+function togglePrice(){const sale=$('lOffer').value==='symbolic_sale';$('priceWrap').classList.toggle('hidden',!sale);if(!sale){$('lPrice').value='';setErr('lPrice','')}}
+$('lOffer').addEventListener('change',togglePrice);$('lDesc').addEventListener('input',()=>$('descCount').textContent=$('lDesc').value.length);
+$('lImg').addEventListener('change',()=>{const f=$('lImg').files[0];setErr('lImg','');if(!f)return;
+ if(!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){setErr('lImg','اختر صورة JPG أو PNG أو WebP أو GIF.');$('lImg').value='';return}
+ if(f.size>5*1024*1024){setErr('lImg','حجم الصورة أكبر من 5 ميغابايت.');$('lImg').value='';return}
+ $('imgPreview').src=URL.createObjectURL(f);$('imgPreview').classList.remove('hidden');$('removeImg').classList.remove('hidden')});
+$('removeImg').onclick=()=>{$('lImg').value='';$('imgPreview').classList.add('hidden');$('removeImg').classList.add('hidden')};
+function resetListingForm(){$('listingForm').reset();$('lId').value='';$('formTitle').textContent='عرض كتاب أو أداة';$('saveListing').textContent='نشر العرض';$('cancelEdit').classList.add('hidden');$('imgPreview').classList.add('hidden');$('removeImg').classList.add('hidden');$('descCount').textContent='0';togglePrice()}
+$('cancelEdit').onclick=()=>{resetListingForm();show('mine')};
+$('listingForm').addEventListener('submit',async e=>{e.preventDefault();if(!user){say('سجّل الدخول أولًا لنشر عرض.');show('auth');return}
+ if(profile?.is_banned&&!isAdmin()){say('حسابك موقوف، ولا يمكنك نشر عروض.');return}
+ const title=$('lTitle').value.trim(),grade=$('lGrade').value.trim(),subject=$('lSubject').value.trim(),city=$('lCity').value.trim(),sale=$('lOffer').value==='symbolic_sale',price=Number($('lPrice').value);let ok=true;
+ ok=setErr('lTitle',title.length>=3?'':'أدخل اسمًا واضحًا من 3 أحرف على الأقل.')&&ok;ok=setErr('lGrade',grade?'':'أدخل الصف الدراسي.')&&ok;ok=setErr('lSubject',subject?'':'أدخل المادة أو نوع الأداة.')&&ok;ok=setErr('lCity',city.length>=2?'':'أدخل اسم المدينة.')&&ok;
+ if(sale)ok=setErr('lPrice',price>0&&price<=100000?'':'أدخل سعرًا رمزيًا صحيحًا أكبر من صفر.')&&ok;
+ if(!ok){firstBad(['lTitle','lGrade','lSubject','lCity','lPrice']);say('راجع الحقول المميزة بالأحمر ثم حاول مجددًا.');return}
+ const btn=$('saveListing');busy(btn,true,'جارٍ الحفظ…');try{
+  let image_url=listings.find(l=>String(l.id)===$('lId').value)?.image_url||null;const file=$('lImg').files[0];
+  if(file){const path=user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-60);const up=await sb.storage.from('listing-images').upload(path,file,{contentType:file.type});if(up.error)throw up.error;image_url=sb.storage.from('listing-images').getPublicUrl(path).data.publicUrl}
+  const row={owner_id:user.id,title:title.slice(0,120),category:$('lCat').value,offer_type:$('lOffer').value,condition:$('lCond').value,grade:grade.slice(0,80),subject:subject.slice(0,80),city:city.slice(0,80),price:sale?price:null,description:$('lDesc').value.trim().slice(0,2000),image_url};
+  const id=$('lId').value;const r=id?await sb.from('listings').update(row).eq('id',id):await sb.from('listings').insert(row);if(r.error)throw r.error;
+  resetListingForm();await loadListings();show('browse');say(id?'تم حفظ تعديلات العرض.':'تم نشر العرض بنجاح.',true)}
+ catch(error){say(errAr(error))}finally{busy(btn,false)}});
+async function loadRequestsInto(el,all=false){if(!user){el.innerHTML=emptyBox('سجّل الدخول لعرض طلباتك','<button data-act="needauth">تسجيل الدخول</button>');return}
+ el.innerHTML='<div class="skel"></div>';
  const{data,error}=await sb.from('requests').select('*,listings(title),requester:profiles!requests_requester_id_fkey(display_name,role),owner:profiles!requests_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}).limit(200);
- if(error){el.innerHTML='<p>خطأ: '+esc(error.message)+'</p>';return}
- el.innerHTML=(data||[]).map(r=>`<div class="card"><b>${esc(r.listings?.title||'عرض')}</b> — ${ST[r.status]||esc(r.status)}
- <p class="muted">من: ${esc(publicName(r.requester))}<br>إلى: ${esc(publicName(r.owner))}</p>
- <p>${esc(r.message||'')}</p><div class="actions">
- <button class="alt" data-act="chat" data-id="${r.id}">💬 المحادثة</button>
- ${r.owner_id===user.id||all?`<button data-act="reqst" data-id="${r.id}" data-v="accepted">قبول</button><button class="warn" data-act="reqst" data-id="${r.id}" data-v="rejected">رفض</button>`:''}
- <button class="alt" data-act="reqst" data-id="${r.id}" data-v="completed">إتمام التبادل</button>
- <button class="alt" data-act="rate" data-id="${r.id}" data-other="${r.requester_id===user.id?r.owner_id:r.requester_id}">⭐ تقييم الطرف الآخر</button>
- ${all?`<button class="danger" data-act="delreq" data-id="${r.id}">حذف الطلب</button>`:''}</div>
- <div id="chat-${r.id}" class="hidden"></div></div>`).join('')||'<p>لا توجد طلبات بعد.</p>'}
+ if(error){el.innerHTML=emptyBox('تعذر تحميل الطلبات');say(errAr(error));return}
+ const rows=data||[];let rated=new Set();const rr=await sb.from('ratings').select('request_id').eq('rater_id',user.id);(rr.data||[]).forEach(x=>rated.add(x.request_id));
+ el.innerHTML=rows.length?rows.map(r=>{const party=r.requester_id===user.id||r.owner_id===user.id;const other=r.requester_id===user.id?r.owner_id:r.requester_id;
+  return '<article class="card"><h3>'+esc(r.listings?.title||'عرض')+'</h3><span class="badge blue">'+esc(ST[r.status]||r.status)+'</span><p class="muted meta">من: '+esc(publicName(r.requester))+'<br>إلى: '+esc(publicName(r.owner))+'<br>تاريخ الطلب: '+esc(fmtDate(r.created_at))+'</p><p>'+esc(r.message||'')+'</p><div class="actions">'+(party||all?'<button class="alt" data-act="chat" data-id="'+r.id+'" aria-expanded="false">فتح المحادثة</button>':'')+
+  (r.status==='pending'&&r.owner_id===user.id?'<button data-act="reqst" data-id="'+r.id+'" data-v="accepted">قبول الطلب</button><button class="warn" data-act="reqst" data-id="'+r.id+'" data-v="rejected">رفض الطلب</button>':'')+
+  (r.status==='pending'&&r.requester_id===user.id?'<button class="warn" data-act="reqst" data-id="'+r.id+'" data-v="rejected">إلغاء طلبي</button>':'')+
+  (r.status==='accepted'&&party?'<button data-act="reqst" data-id="'+r.id+'" data-v="completed">تأكيد إتمام التبادل</button>':'')+
+  (r.status==='completed'&&party&&!rated.has(r.id)?'<button class="alt" data-act="showrate" data-id="'+r.id+'">تقييم الطرف الآخر</button>':'')+
+  (r.status==='completed'&&party&&rated.has(r.id)?'<button disabled>تم إرسال تقييمك</button>':'')+
+  (all?'<button class="danger" data-act="delreq" data-id="'+r.id+'">حذف الطلب</button>':'')+'</div>'+
+  '<div id="rate-'+r.id+'" class="hidden"><label for="stars-'+r.id+'">التقييم من 5</label><select id="stars-'+r.id+'"><option value="5">5 — ممتاز</option><option value="4">4 — جيد جدًا</option><option value="3">3 — جيد</option><option value="2">2 — مقبول</option><option value="1">1 — ضعيف</option></select><label for="comment-'+r.id+'">تعليق اختياري</label><input id="comment-'+r.id+'" maxlength="500"><div class="actions"><button data-act="rate" data-id="'+r.id+'" data-other="'+other+'">إرسال التقييم</button></div></div>'+
+  '<div id="chat-'+r.id+'" class="hidden"></div></article>'}).join(''):emptyBox('لا توجد طلبات بعد','<button data-act="gobrowse">تصفح العروض</button>')}
 function loadRequests(){loadRequestsInto($('myRequests'))}
-async function toggleChat(id){const box=$('chat-'+id);box.classList.toggle('hidden');if(box.classList.contains('hidden'))return;
- const{data,error}=await sb.from('messages').select('*,profiles(display_name,role)').eq('request_id',id).order('created_at');
- box.innerHTML=`<div class="chat">${error?esc(error.message):(data||[]).map(m=>`<p><b>${esc(publicName(m.profiles))}:</b> ${esc(m.body)}</p>`).join('')||'لا رسائل بعد.'}</div>
- <div class="row"><input id="mi-${id}" maxlength="2000" placeholder="اكتب رسالة..."><button data-act="send" data-id="${id}">إرسال</button></div>`}
-async function loadOwner(){if(!isOwner())return say('هذه اللوحة للمالك فقط.');
- const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('id,display_name,role,is_banned,created_at').order('created_at'),sb.from('listings').select('*,profiles:profiles!listings_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
- $('ownerStats').innerHTML=[['المستخدمون',us.data?.length||0],['العروض',ls.data?.length||0],['الطلبات',rs.data?.length||0],['الرسائل',ms.data?.length||0]].map(x=>`<div class="stat">${x[1]}<br><small>${x[0]}</small></div>`).join('');
- $('ownerUsers').innerHTML=(us.data||[]).map(p=>`<div class="card"><b>${esc(publicName(p))}</b> <span class="badge">${p.role==='owner'?'👑 مالك':'مستخدم'}</span>${p.is_banned?'<span class="badge">⛔ موقوف</span>':''}
- ${p.role!=='owner'?`<div class="actions"><button class="${p.is_banned?'':'danger'}" data-act="ban" data-id="${p.id}" data-v="${p.is_banned?'0':'1'}">${p.is_banned?'إلغاء الإيقاف':'إيقاف المستخدم'}</button></div>`:''}</div>`).join('');
- listings=ls.data||listings;$('ownerListings').innerHTML=listings.map(l=>card(l,true)).join('')||'<p>لا عروض.</p>';
- loadRequestsInto($('ownerRequests'),true)}
-document.body.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
- if(act==='fav'){if(favs.has(id)){await sb.from('favorites').delete().eq('user_id',user.id).eq('listing_id',id);favs.delete(id)}
-  else{const{error}=await sb.from('favorites').insert({user_id:user.id,listing_id:id});if(error)return say(error.message);favs.add(id)}renderBrowse();renderFavs()}
- if(act==='del'){if(!confirm('حذف هذا العرض نهائيًا؟'))return;const{error}=await sb.from('listings').delete().eq('id',id);
-  say(error?('خطأ: '+error.message):'تم الحذف ✅');await loadListings();if(isOwner())loadOwner()}
- if(act==='edit'){const l=listings.find(x=>x.id===id);if(!l)return;$('lId').value=l.id;$('formTitle').textContent='تعديل العرض';
-  $('lTitle').value=l.title;$('lCat').value=l.category;$('lOffer').value=l.offer_type;$('lCond').value=l.condition;
-  $('lGrade').value=l.grade||'';$('lSubject').value=l.subject||'';$('lCity').value=l.city;$('lPrice').value=l.price||'';$('lDesc').value=l.description||'';show('new')}
- if(act==='request'){const l=listings.find(x=>x.id===id);const message='مرحبًا، أرغب في تبادل هذا العرض.';
-  const{error}=await sb.from('requests').insert({listing_id:id,requester_id:user.id,owner_id:l.owner_id,message:message.slice(0,1000)});
-  say(error?('خطأ: '+error.message):'تم إرسال طلب التبادل ✅ تابع المحادثة من «طلباتي».')}
- if(act==='chat')toggleChat(id);
- if(act==='send'){const inp=$('mi-'+id),body=inp.value.trim().slice(0,2000);if(!body)return;
-  const{error}=await sb.from('messages').insert({request_id:id,sender_id:user.id,body});
-  if(error)return say('خطأ: '+error.message);$('chat-'+id).classList.add('hidden');toggleChat(id)}
- if(act==='reqst'){const{error}=await sb.from('requests').update({status:b.dataset.v}).eq('id',id);
-  say(error?('خطأ: '+error.message):'تم تحديث حالة الطلب ✅');loadRequests();if(isOwner())loadRequestsInto($('ownerRequests'),true)}
- if(act==='delreq'){if(!confirm('حذف الطلب ومحادثته؟'))return;const{error}=await sb.from('requests').delete().eq('id',id);
-  say(error?('خطأ: '+error.message):'تم حذف الطلب');loadOwner()}
- if(act==='rate'){const stars=5;
-  const comment='تقييم إيجابي';
-  const{error}=await sb.from('ratings').insert({request_id:id,rater_id:user.id,rated_id:b.dataset.other,stars,comment:comment.slice(0,500)});
-  say(error?('خطأ: '+error.message):'شكرًا! تم حفظ تقييمك ⭐')}
- if(act==='ban'){const{error}=await sb.from('profiles').update({is_banned:b.dataset.v==='1'}).eq('id',id);
-  say(error?('خطأ: '+error.message):'تم تحديث حالة المستخدم ✅');loadOwner()}});
-sb.auth.onAuthStateChange(()=>refreshAuth());
-refreshAuth();
+async function toggleChat(id,btn){const box=$('chat-'+id);if(!box)return;const opening=box.classList.contains('hidden');box.classList.toggle('hidden',!opening);if(btn){btn.textContent=opening?'إغلاق المحادثة':'فتح المحادثة';btn.setAttribute('aria-expanded',String(opening))}if(!opening)return;
+ box.innerHTML='<p class="muted">جارٍ تحميل الرسائل…</p>';const{data,error}=await sb.from('messages').select('*,profiles(display_name,role)').eq('request_id',id).order('created_at');
+ if(error){box.innerHTML='<p class="err">تعذر تحميل الرسائل.</p>';say(errAr(error));return}
+ box.innerHTML='<div class="chat">'+((data||[]).length?(data||[]).map(m=>'<div class="bubble'+(m.sender_id===user.id?' me':'')+'"><b>'+esc(publicName(m.profiles))+'</b><div>'+esc(m.body)+'</div><small>'+esc(fmtTime(m.created_at))+'</small></div>').join(''):'<p class="muted">لا رسائل بعد. ابدأ المحادثة برسالة مهذبة.</p>')+'</div><div class="chatrow"><input id="mi-'+id+'" maxlength="2000" placeholder="اكتب رسالة…" aria-label="نص الرسالة"><button data-act="send" data-id="'+id+'">إرسال</button></div>';
+ const chat=box.querySelector('.chat');chat.scrollTop=chat.scrollHeight;const inp=$('mi-'+id);inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('[data-act=send]').click()}})}
+async function loadOwner(){if(!isAdmin()){say('هذه اللوحة للإدارة فقط.');show('browse');return}
+ const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('id,display_name,city,role,is_banned,created_at').order('created_at'),sb.from('listings').select('*,profiles:profiles!listings_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
+ $('ownerStats').innerHTML=[['المستخدمون',us.data?.length||0],['العروض',ls.data?.length||0],['الطلبات',rs.data?.length||0],['الرسائل',ms.data?.length||0]].map(x=>'<div class="stat">'+x[1]+'<small>'+x[0]+'</small></div>').join('');
+ $('ownerUsers').innerHTML=(us.data||[]).map(p=>'<div class="card"><b>'+esc(publicName(p))+'</b> <span class="badge">'+(p.role==='owner'?'إدارة':'مستخدم')+'</span>'+(p.is_banned?'<span class="badge gray">موقوف</span>':'')+(p.city?'<p class="muted">المدينة: '+esc(p.city)+'</p>':'')+(p.role!=='owner'?'<div class="actions"><button class="'+(p.is_banned?'':'danger')+'" data-act="ban" data-id="'+p.id+'" data-v="'+(p.is_banned?'0':'1')+'">'+(p.is_banned?'إلغاء الإيقاف':'إيقاف المستخدم')+'</button></div>':'')+'</div>').join('');
+ listings=ls.data||listings;$('ownerListings').innerHTML=listings.length?listings.map(l=>card(l,true)).join(''):emptyBox('لا توجد عروض');loadRequestsInto($('ownerRequests'),true)}
+document.body.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,act=b.dataset.act;
+ try{
+ if(act==='needauth')show('auth');
+ if(act==='gonew')show('new');
+ if(act==='gobrowse'||act==='back')show('browse');
+ if(act==='clear')clearFilters();
+ if(act==='detail')openDetail(id);
+ if(act==='fav'){busy(b,true,'جارٍ الحفظ…');if(favs.has(id)){const{error}=await sb.from('favorites').delete().eq('user_id',user.id).eq('listing_id',id);if(error)throw error;favs.delete(id);say('أُزيل العرض من المفضلة.',true)}else{const{error}=await sb.from('favorites').insert({user_id:user.id,listing_id:id});if(error)throw error;favs.add(id);say('أُضيف العرض إلى المفضلة.',true)}renderBrowse();renderFavs();if(!$('view-detail').classList.contains('hidden'))openDetail(id,false)}
+ if(act==='del'){if(!confirm('حذف هذا العرض نهائيًا؟'))return;busy(b,true,'جارٍ الحذف…');const{error}=await sb.from('listings').delete().eq('id',id);if(error)throw error;say('تم حذف العرض.',true);await loadListings();if(isAdmin()&&!$('view-owner').classList.contains('hidden'))loadOwner()}
+ if(act==='edit'){const l=listings.find(x=>String(x.id)===String(id));if(!l)return;$('lId').value=l.id;$('formTitle').textContent='تعديل العرض';$('saveListing').textContent='حفظ التعديلات';$('cancelEdit').classList.remove('hidden');$('lTitle').value=l.title;$('lCat').value=l.category;$('lOffer').value=l.offer_type;$('lCond').value=l.condition;$('lGrade').value=l.grade||'';$('lSubject').value=l.subject||'';$('lCity').value=l.city||'';$('lPrice').value=l.price||'';$('lDesc').value=l.description||'';$('descCount').textContent=$('lDesc').value.length;togglePrice();const img=safeImg(l.image_url);if(img){$('imgPreview').src=img;$('imgPreview').classList.remove('hidden')}show('new')}
+ if(act==='request'){const l=listings.find(x=>String(x.id)===String(id));if(!l||!user)return;if(myRequestListings.has(l.id)){say('لقد أرسلت طلبًا لهذا العرض من قبل.');return}
+  const message=($('reqMsg')?.value.trim()||'مرحبًا، أرغب في تبادل هذا العرض.').slice(0,1000);busy(b,true,'جارٍ إرسال الطلب…');
+  const{error}=await sb.from('requests').insert({listing_id:id,requester_id:user.id,owner_id:l.owner_id,message});if(error)throw error;myRequestListings.add(l.id);say('تم إرسال طلب التبادل. تابع المحادثة من طلباتي.',true);renderBrowse();openDetail(id,false)}
+ if(act==='chat')toggleChat(id,b);
+ if(act==='send'){const inp=$('mi-'+id),body=inp.value.trim().slice(0,2000);if(!body){say('اكتب رسالة أولًا.');inp.focus();return}busy(b,true,'جارٍ الإرسال…');const{error}=await sb.from('messages').insert({request_id:id,sender_id:user.id,body});if(error)throw error;const box=$('chat-'+id);box.classList.add('hidden');const chatBtn=document.querySelector('[data-act="chat"][data-id="'+id+'"]');toggleChat(id,chatBtn)}
+ if(act==='reqst'){busy(b,true,'جارٍ التحديث…');const{error}=await sb.from('requests').update({status:b.dataset.v}).eq('id',id);if(error)throw error;say('تم تحديث حالة الطلب.',true);await loadMyRequestIds();loadRequests();renderBrowse();if(isAdmin()&&!$('view-owner').classList.contains('hidden'))loadRequestsInto($('ownerRequests'),true)}
+ if(act==='showrate'){$('rate-'+id).classList.toggle('hidden')}
+ if(act==='rate'){busy(b,true,'جارٍ الإرسال…');const stars=Number($('stars-'+id).value),comment=$('comment-'+id).value.trim().slice(0,500);const{error}=await sb.from('ratings').insert({request_id:id,rater_id:user.id,rated_id:b.dataset.other,stars,comment});if(error)throw error;say('شكرًا، تم حفظ تقييمك.',true);loadRequests()}
+ if(act==='delreq'){if(!confirm('حذف الطلب ومحادثته؟'))return;const{error}=await sb.from('requests').delete().eq('id',id);if(error)throw error;say('تم حذف الطلب.',true);loadOwner()}
+ if(act==='ban'){const{error}=await sb.from('profiles').update({is_banned:b.dataset.v==='1'}).eq('id',id);if(error)throw error;say('تم تحديث حالة المستخدم.',true);loadOwner()}
+ }catch(error){say(errAr(error));if(act==='fav'||act==='request')renderBrowse()}});
+sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){show('auth',false);$('authForm').classList.add('hidden');$('forgotForm').classList.add('hidden');$('resetForm').classList.remove('hidden');$('loader').classList.add('hidden');return}refreshAuth()});
+(async()=>{await refreshAuth();if(location.hash.includes('type=recovery')){show('auth',false);$('authForm').classList.add('hidden');$('resetForm').classList.remove('hidden')}else route()})();
 </script>
 </body>
 </html>
