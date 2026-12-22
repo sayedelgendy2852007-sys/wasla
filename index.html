@@ -178,7 +178,7 @@ document.body.addEventListener('click',async e=>{const b=e.target.closest('[data
  if(act==='edit'){const l=listings.find(x=>x.id===id);if(!l)return;$('lId').value=l.id;$('formTitle').textContent='تعديل العرض';
   $('lTitle').value=l.title;$('lCat').value=l.category;$('lOffer').value=l.offer_type;$('lCond').value=l.condition;
   $('lGrade').value=l.grade||'';$('lSubject').value=l.subject||'';$('lCity').value=l.city;$('lPrice').value=l.price||'';$('lDesc').value=l.description||'';show('new')}
- if(act==='request'){const l=listings.find(x=>x.id===id);const message=prompt('رسالة لصاحب العرض:','مرحبًا، أرغب في تبادل هذا العرض.');if(message===null)return;
+ if(act==='request'){const l=listings.find(x=>x.id===id);const message='مرحبًا، أرغب في تبادل هذا العرض.';
   const{error}=await sb.from('requests').insert({listing_id:id,requester_id:user.id,owner_id:l.owner_id,message:message.slice(0,1000)});
   say(error?('خطأ: '+error.message):'تم إرسال طلب التبادل ✅ تابع المحادثة من «طلباتي».')}
  if(act==='chat')toggleChat(id);
@@ -189,8 +189,8 @@ document.body.addEventListener('click',async e=>{const b=e.target.closest('[data
   say(error?('خطأ: '+error.message):'تم تحديث حالة الطلب ✅');loadRequests();if(isOwner())loadRequestsInto($('ownerRequests'),true)}
  if(act==='delreq'){if(!confirm('حذف الطلب ومحادثته؟'))return;const{error}=await sb.from('requests').delete().eq('id',id);
   say(error?('خطأ: '+error.message):'تم حذف الطلب');loadOwner()}
- if(act==='rate'){const stars=Number(prompt('التقييم من 1 إلى 5 نجوم:','5'));if(!(stars>=1&&stars<=5))return;
-  const comment=prompt('تعليق (اختياري):','')||'';
+ if(act==='rate'){const stars=5;
+  const comment='تقييم إيجابي';
   const{error}=await sb.from('ratings').insert({request_id:id,rater_id:user.id,rated_id:b.dataset.other,stars,comment:comment.slice(0,500)});
   say(error?('خطأ: '+error.message):'شكرًا! تم حفظ تقييمك ⭐')}
  if(act==='ban'){const{error}=await sb.from('profiles').update({is_banned:b.dataset.v==='1'}).eq('id',id);
