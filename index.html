@@ -81,13 +81,13 @@ footer{text-align:center;color:#64748b;padding:24px}
 <script>
 const SUPABASE_URL='https://fumdcvdqdktzkwtpcgwn.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_8A9bvb0aaBcnpxZLFnsS_Q_GIK5QNSj';
-const OWNER_EMAIL='sayedelgendy2852007@gmail.com';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let user=null,profile=null,listings=[],favs=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
-const isOwner=()=>!!user&&(profile?.role==='owner'||user.email===OWNER_EMAIL);
+const isOwner=()=>!!user&&profile?.role==='owner';
+const publicName=p=>!p?'مستخدم':(p.role==='owner'?'إدارة وصلة':(p.display_name||'مستخدم'));
 function say(t){const m=$('msg');m.textContent=t;m.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
 function show(v){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$('view-'+v).classList.remove('hidden');
  if(v==='mine')renderMine();if(v==='favs')renderFavs();if(v==='requests')loadRequests();if(v==='owner')loadOwner();}
@@ -97,14 +97,14 @@ COND={new:'جديد',excellent:'ممتازة',good:'جيدة',used:'مستعمل
 function card(l,ownerTools=false){const img=safeImg(l.image_url);
  return `<article class="card">${img?`<img src="${esc(img)}" alt="">`:''}<h3>${esc(l.title)}</h3>
  <span class="badge">${CAT[l.category]||''}</span><span class="badge">${OFFER[l.offer_type]||''}</span><span class="badge">${ST[l.status]||esc(l.status)}</span>
- <p>${esc(l.description||'')}</p><p class="muted">الصف: ${esc(l.grade||'—')} | المادة: ${esc(l.subject||'—')}<br>الحالة: ${COND[l.condition]||esc(l.condition)} | المدينة: ${esc(l.city)}${l.price?`<br>السعر: ${esc(l.price)} جنيه`:''}<br>صاحب العرض: ${esc(l.profiles?.display_name||'مستخدم')}</p>
+ <p>${esc(l.description||'')}</p><p class="muted">الصف: ${esc(l.grade||'—')} | المادة: ${esc(l.subject||'—')}<br>الحالة: ${COND[l.condition]||esc(l.condition)} | المدينة: ${esc(l.city)}${l.price?`<br>السعر: ${esc(l.price)} جنيه`:''}<br>صاحب العرض: ${esc(publicName(l.profiles))}</p>
  <div class="actions">
  ${user&&user.id!==l.owner_id?`<button data-act="request" data-id="${l.id}">طلب تبادل</button>`:''}
  ${user?`<button class="alt" data-act="fav" data-id="${l.id}">${favs.has(l.id)?'★ في المفضلة':'☆ مفضلة'}</button>`:''}
  ${(user&&user.id===l.owner_id)||ownerTools?`<button class="alt" data-act="edit" data-id="${l.id}">تعديل</button><button class="danger" data-act="del" data-id="${l.id}">حذف</button>`:''}
  </div></article>`}
-async function loadListings(){let q=sb.from('listings').select('*,profiles(display_name,role)').order('created_at',{ascending:false}).limit(200);
- const {data,error}=await q;if(error)return say('خطأ في تحميل العروض: '+error.message);listings=data||[];renderBrowse()}
+async function loadListings(){const{data,error}=await sb.from('listings').select('*,profiles(display_name,role)').order('created_at',{ascending:false}).limit(200);
+ if(error)return say('خطأ في تحميل العروض: '+error.message);listings=data||[];renderBrowse()}
 function renderBrowse(){const q=$('q').value.trim(),c=$('fCat').value,o=$('fOffer').value,city=$('fCity').value.trim(),g=$('fGrade').value.trim();
  const f=listings.filter(l=>(!c||l.category===c)&&(!o||l.offer_type===o)&&(!city||(l.city||'').includes(city))&&(!g||(l.grade||'').includes(g))&&(!q||JSON.stringify(l).includes(q)));
  $('listings').innerHTML=f.length?f.map(l=>card(l)).join(''):'<p>لا توجد عروض مطابقة بعد. كن أول من ينشر!</p>'}
@@ -113,10 +113,10 @@ function renderMine(){$('myListings').innerHTML=user?listings.filter(l=>l.owner_
 function renderFavs(){$('favListings').innerHTML=listings.filter(l=>favs.has(l.id)).map(l=>card(l)).join('')||'<p>المفضلة فارغة.</p>'}
 async function loadFavs(){favs=new Set();if(!user)return;const{data}=await sb.from('favorites').select('listing_id').eq('user_id',user.id);(data||[]).forEach(x=>favs.add(x.listing_id))}
 async function refreshAuth(){const{data}=await sb.auth.getSession();user=data.session?.user||null;profile=null;
- if(user){const{data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();profile=p;
-  if(!profile){await sb.from('profiles').insert({id:user.id,email:user.email,display_name:user.email.split('@')[0]});
-   const{data:p2}=await sb.from('profiles').select('*').eq('id',user.id).single();profile=p2}}
- $('who').textContent=user?('مرحبًا '+(profile?.display_name||user.email)+(isOwner()?' 👑 (المالك)':'')+(profile?.is_banned?' — حسابك موقوف':'')):'';
+ if(user){const{data:p}=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).single();profile=p;
+  if(!profile){await sb.from('profiles').insert({id:user.id,display_name:'مستخدم'});
+   const{data:p2}=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).single();profile=p2}}
+ $('who').textContent=user?(isOwner()?'مرحبًا بك 👑 (المالك)':'مرحبًا '+(profile?.display_name||'بك')+(profile?.is_banned?' — حسابك موقوف':'')):'';
  $('ownerBtn').classList.toggle('hidden',!isOwner());$('logoutBtn').classList.toggle('hidden',!user);
  $('authBtn').textContent=user?'حسابي':'تسجيل الدخول';await loadFavs();await loadListings()}
 $('signupBtn').onclick=async()=>{const email=$('aEmail').value.trim(),password=$('aPass').value;
@@ -147,10 +147,10 @@ $('saveListing').onclick=async()=>{if(!user)return say('سجّل الدخول أ
  if(error)return say('خطأ: '+error.message);
  $('lId').value='';$('formTitle').textContent='عرض كتاب أو أداة';say('تم نشر/حفظ العرض بنجاح ✅');await loadListings();show('browse')};
 async function loadRequestsInto(el,all=false){if(!user){el.innerHTML='<p>سجّل الدخول أولًا.</p>';return}
- const{data,error}=await sb.from('requests').select('*,listings(title),requester:profiles!requests_requester_id_fkey(display_name,email),owner:profiles!requests_owner_id_fkey(display_name,email)').order('created_at',{ascending:false}).limit(200);
+ const{data,error}=await sb.from('requests').select('*,listings(title),requester:profiles!requests_requester_id_fkey(display_name,role),owner:profiles!requests_owner_id_fkey(display_name,role)').order('created_at',{ascending:false}).limit(200);
  if(error){el.innerHTML='<p>خطأ: '+esc(error.message)+'</p>';return}
  el.innerHTML=(data||[]).map(r=>`<div class="card"><b>${esc(r.listings?.title||'عرض')}</b> — ${ST[r.status]||esc(r.status)}
- <p class="muted">من: ${esc(r.requester?.display_name||'')} (${esc(r.requester?.email||'')})<br>إلى: ${esc(r.owner?.display_name||'')} (${esc(r.owner?.email||'')})</p>
+ <p class="muted">من: ${esc(publicName(r.requester))}<br>إلى: ${esc(publicName(r.owner))}</p>
  <p>${esc(r.message||'')}</p><div class="actions">
  <button class="alt" data-act="chat" data-id="${r.id}">💬 المحادثة</button>
  ${r.owner_id===user.id||all?`<button data-act="reqst" data-id="${r.id}" data-v="accepted">قبول</button><button class="warn" data-act="reqst" data-id="${r.id}" data-v="rejected">رفض</button>`:''}
@@ -160,14 +160,14 @@ async function loadRequestsInto(el,all=false){if(!user){el.innerHTML='<p>سجّ�
  <div id="chat-${r.id}" class="hidden"></div></div>`).join('')||'<p>لا توجد طلبات بعد.</p>'}
 function loadRequests(){loadRequestsInto($('myRequests'))}
 async function toggleChat(id){const box=$('chat-'+id);box.classList.toggle('hidden');if(box.classList.contains('hidden'))return;
- const{data,error}=await sb.from('messages').select('*,profiles(display_name)').eq('request_id',id).order('created_at');
- box.innerHTML=`<div class="chat">${error?esc(error.message):(data||[]).map(m=>`<p><b>${esc(m.profiles?.display_name||'مستخدم')}:</b> ${esc(m.body)}</p>`).join('')||'لا رسائل بعد.'}</div>
+ const{data,error}=await sb.from('messages').select('*,profiles(display_name,role)').eq('request_id',id).order('created_at');
+ box.innerHTML=`<div class="chat">${error?esc(error.message):(data||[]).map(m=>`<p><b>${esc(publicName(m.profiles))}:</b> ${esc(m.body)}</p>`).join('')||'لا رسائل بعد.'}</div>
  <div class="row"><input id="mi-${id}" maxlength="2000" placeholder="اكتب رسالة..."><button data-act="send" data-id="${id}">إرسال</button></div>`}
 async function loadOwner(){if(!isOwner())return say('هذه اللوحة للمالك فقط.');
- const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('listings').select('*,profiles(display_name)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
+ const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('id,display_name,role,is_banned,created_at').order('created_at'),sb.from('listings').select('*,profiles(display_name,role)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
  $('ownerStats').innerHTML=[['المستخدمون',us.data?.length||0],['العروض',ls.data?.length||0],['الطلبات',rs.data?.length||0],['الرسائل',ms.data?.length||0]].map(x=>`<div class="stat">${x[1]}<br><small>${x[0]}</small></div>`).join('');
- $('ownerUsers').innerHTML=(us.data||[]).map(p=>`<div class="card"><b>${esc(p.display_name||'')}</b> — ${esc(p.email||'')} <span class="badge">${p.role==='owner'?'👑 مالك':'مستخدم'}</span>${p.is_banned?'<span class="badge">⛔ موقوف</span>':''}
- ${p.email!==OWNER_EMAIL?`<div class="actions"><button class="${p.is_banned?'':'danger'}" data-act="ban" data-id="${p.id}" data-v="${p.is_banned?'0':'1'}">${p.is_banned?'إلغاء الإيقاف':'إيقاف المستخدم'}</button></div>`:''}</div>`).join('');
+ $('ownerUsers').innerHTML=(us.data||[]).map(p=>`<div class="card"><b>${esc(publicName(p))}</b> <span class="badge">${p.role==='owner'?'👑 مالك':'مستخدم'}</span>${p.is_banned?'<span class="badge">⛔ موقوف</span>':''}
+ ${p.role!=='owner'?`<div class="actions"><button class="${p.is_banned?'':'danger'}" data-act="ban" data-id="${p.id}" data-v="${p.is_banned?'0':'1'}">${p.is_banned?'إلغاء الإيقاف':'إيقاف المستخدم'}</button></div>`:''}</div>`).join('');
  listings=ls.data||listings;$('ownerListings').innerHTML=listings.map(l=>card(l,true)).join('')||'<p>لا عروض.</p>';
  loadRequestsInto($('ownerRequests'),true)}
 document.body.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
