@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<title>وصلة — تبادل الكتب والأدوات</title>
+<meta name="description" content="منصة عربية لتبادل الكتب والأدوات المدرسية بين الطلاب">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#f6f7fb;color:#172033}
+header{background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;padding:28px 18px;text-align:center}
+header h1{margin:0;font-size:42px}header p{opacity:.92}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0001}
+button{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font:inherit}button:hover{filter:brightness(1.1)}
+button.alt{background:#e5e7eb;color:#172033}button.danger{background:#dc2626}button.warn{background:#d97706}
+main{max-width:1150px;margin:auto;padding:18px}.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 12px #0001;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.grid .card{margin:0}
+.grid img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#e5e7eb}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0 12px;font:inherit;background:#fff}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.badge{display:inline-block;background:#ecfdf5;color:#065f46;border-radius:99px;padding:2px 10px;font-size:13px;margin:2px}
+.muted{color:#64748b}.hidden{display:none!important}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#msg{white-space:pre-wrap;background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:10px;margin-bottom:12px}
+.chat{background:#f8fafc;border-radius:12px;padding:10px;max-height:300px;overflow:auto}.chat p{margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#eff6ff;border-radius:12px;padding:14px;text-align:center;font-size:20px}
+footer{text-align:center;color:#64748b;padding:24px}
+</style>
+</head>
+<body>
+<header><h1>🔗 وصلة</h1><p>تبادل الكتب والأدوات المدرسية بين الطلاب — تبادل، إهداء، أو بيع رمزي</p><div id="who"></div></header>
+<nav>
+<button data-view="browse">تصفح العروض</button><button data-view="new">＋ عرض كتاب/أداة</button>
+<button data-view="mine">عروضي</button><button data-view="requests">طلباتي والمحادثات</button>
+<button data-view="favs">⭐ المفضلة</button><button data-view="owner" id="ownerBtn" class="hidden warn">👑 لوحة المالك</button>
+<button data-view="auth" id="authBtn">تسجيل الدخول</button>
+</nav>
+<main>
+<div id="msg" class="hidden"></div>
+<section id="view-browse">
+<div class="card"><div class="row">
+<input id="q" maxlength="80" placeholder="🔎 ابحث بالاسم أو المادة أو المدينة">
+<select id="fCat"><option value="">كل الأنواع</option><option value="book">كتب</option><option value="tool">أدوات</option></select>
+<select id="fOffer"><option value="">كل طرق العرض</option><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select>
+<input id="fCity" maxlength="80" placeholder="المدينة"><input id="fGrade" maxlength="80" placeholder="الصف الدراسي">
+</div><button id="searchBtn">بحث وتصفية</button></div>
+<div id="listings" class="grid"></div>
+</section>
+<section id="view-auth" class="hidden"><div class="card">
+<h2>تسجيل الدخول / إنشاء حساب</h2>
+<label>الاسم (عند إنشاء حساب)</label><input id="aName" maxlength="80" autocomplete="name">
+<label>البريد الإلكتروني</label><input id="aEmail" type="email" maxlength="254" autocomplete="email" required>
+<label>كلمة المرور (8 أحرف على الأقل)</label><input id="aPass" type="password" minlength="8" maxlength="72" autocomplete="current-password" required>
+<div class="actions"><button id="loginBtn">دخول</button><button id="signupBtn" class="alt">إنشاء حساب</button>
+<button id="googleBtn" class="alt">الدخول بـ Google</button><button id="logoutBtn" class="danger hidden">تسجيل الخروج</button></div>
+<p class="muted">بعد إنشاء الحساب قد تحتاج تأكيد بريدك من رسالة تصلك، ثم سجّل الدخول.</p>
+</div></section>
+<section id="view-new" class="hidden"><div class="card">
+<h2 id="formTitle">عرض كتاب أو أداة</h2><input type="hidden" id="lId">
+<label>الاسم *</label><input id="lTitle" maxlength="120" required>
+<div class="row"><div><label>النوع</label><select id="lCat"><option value="book">كتاب</option><option value="tool">أداة</option></select></div>
+<div><label>طريقة العرض</label><select id="lOffer"><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select></div>
+<div><label>الحالة</label><select id="lCond"><option value="new">جديد</option><option value="excellent">ممتازة</option><option value="good">جيدة</option><option value="used">مستعملة</option></select></div></div>
+<div class="row"><div><label>الصف</label><input id="lGrade" maxlength="80" placeholder="مثال: الصف الثالث الثانوي"></div>
+<div><label>المادة</label><input id="lSubject" maxlength="80" placeholder="رياضيات، فيزياء..."></div>
+<div><label>المدينة *</label><input id="lCity" maxlength="80" required></div>
+<div><label>السعر الرمزي (جنيه)</label><input id="lPrice" type="number" min="0" max="100000" step="any"></div></div>
+<label>الوصف</label><textarea id="lDesc" maxlength="2000" rows="4"></textarea>
+<label>صورة (JPG/PNG/WebP/GIF — بحد أقصى 5MB)</label><input id="lImg" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<button id="saveListing">نشر العرض</button>
+</div></section>
+<section id="view-mine" class="hidden"><h2>عروضي</h2><div id="myListings" class="grid"></div></section>
+<section id="view-favs" class="hidden"><h2>المفضلة</h2><div id="favListings" class="grid"></div></section>
+<section id="view-requests" class="hidden"><h2>طلباتي والمحادثات</h2><div id="myRequests"></div></section>
+<section id="view-owner" class="hidden"><h2>👑 لوحة تحكم المالك</h2>
+<div id="ownerStats" class="stats"></div>
+<h3>كل المستخدمين</h3><div id="ownerUsers"></div>
+<h3>كل العروض</h3><div id="ownerListings" class="grid"></div>
+<h3>كل الطلبات والمحادثات (للإشراف)</h3><div id="ownerRequests"></div></section>
+</main>
+<footer>وصلة © — منصة مجانية لتبادل الكتب والأدوات</footer>
+<script>
+const SUPABASE_URL='https://fumdcvdqdktzkwtpcgwn.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_8A9bvb0aaBcnpxZLFnsS_Q_GIK5QNSj';
+const OWNER_EMAIL='sayedelgendy2852007@gmail.com';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let user=null,profile=null,listings=[],favs=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
+const isOwner=()=>!!user&&(profile?.role==='owner'||user.email===OWNER_EMAIL);
+function say(t){const m=$('msg');m.textContent=t;m.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function show(v){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$('view-'+v).classList.remove('hidden');
+ if(v==='mine')renderMine();if(v==='favs')renderFavs();if(v==='requests')loadRequests();if(v==='owner')loadOwner();}
+document.querySelectorAll('nav button[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+const OFFER={exchange:'تبادل',gift:'إهداء',symbolic_sale:'بيع رمزي'},CAT={book:'📚 كتاب',tool:'🧰 أداة'},
+COND={new:'جديد',excellent:'ممتازة',good:'جيدة',used:'مستعملة'},ST={available:'متاح',reserved:'محجوز',done:'تم التبادل',pending:'قيد الانتظار',accepted:'مقبول',rejected:'مرفوض',completed:'مكتمل'};
+function card(l,ownerTools=false){const img=safeImg(l.image_url);
+ return `<article class="card">${img?`<img src="${esc(img)}" alt="">`:''}<h3>${esc(l.title)}</h3>
+ <span class="badge">${CAT[l.category]||''}</span><span class="badge">${OFFER[l.offer_type]||''}</span><span class="badge">${ST[l.status]||esc(l.status)}</span>
+ <p>${esc(l.description||'')}</p><p class="muted">الصف: ${esc(l.grade||'—')} | المادة: ${esc(l.subject||'—')}<br>الحالة: ${COND[l.condition]||esc(l.condition)} | المدينة: ${esc(l.city)}${l.price?`<br>السعر: ${esc(l.price)} جنيه`:''}<br>صاحب العرض: ${esc(l.profiles?.display_name||'مستخدم')}</p>
+ <div class="actions">
+ ${user&&user.id!==l.owner_id?`<button data-act="request" data-id="${l.id}">طلب تبادل</button>`:''}
+ ${user?`<button class="alt" data-act="fav" data-id="${l.id}">${favs.has(l.id)?'★ في المفضلة':'☆ مفضلة'}</button>`:''}
+ ${(user&&user.id===l.owner_id)||ownerTools?`<button class="alt" data-act="edit" data-id="${l.id}">تعديل</button><button class="danger" data-act="del" data-id="${l.id}">حذف</button>`:''}
+ </div></article>`}
+async function loadListings(){let q=sb.from('listings').select('*,profiles(display_name,role)').order('created_at',{ascending:false}).limit(200);
+ const {data,error}=await q;if(error)return say('خطأ في تحميل العروض: '+error.message);listings=data||[];renderBrowse()}
+function renderBrowse(){const q=$('q').value.trim(),c=$('fCat').value,o=$('fOffer').value,city=$('fCity').value.trim(),g=$('fGrade').value.trim();
+ const f=listings.filter(l=>(!c||l.category===c)&&(!o||l.offer_type===o)&&(!city||(l.city||'').includes(city))&&(!g||(l.grade||'').includes(g))&&(!q||JSON.stringify(l).includes(q)));
+ $('listings').innerHTML=f.length?f.map(l=>card(l)).join(''):'<p>لا توجد عروض مطابقة بعد. كن أول من ينشر!</p>'}
+$('searchBtn').onclick=renderBrowse;$('q').oninput=renderBrowse;
+function renderMine(){$('myListings').innerHTML=user?listings.filter(l=>l.owner_id===user.id).map(l=>card(l)).join('')||'<p>لا عروض لك بعد.</p>':'<p>سجّل الدخول أولًا.</p>'}
+function renderFavs(){$('favListings').innerHTML=listings.filter(l=>favs.has(l.id)).map(l=>card(l)).join('')||'<p>المفضلة فارغة.</p>'}
+async function loadFavs(){favs=new Set();if(!user)return;const{data}=await sb.from('favorites').select('listing_id').eq('user_id',user.id);(data||[]).forEach(x=>favs.add(x.listing_id))}
+async function refreshAuth(){const{data}=await sb.auth.getSession();user=data.session?.user||null;profile=null;
+ if(user){const{data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();profile=p;
+  if(!profile){await sb.from('profiles').insert({id:user.id,email:user.email,display_name:user.email.split('@')[0]});
+   const{data:p2}=await sb.from('profiles').select('*').eq('id',user.id).single();profile=p2}}
+ $('who').textContent=user?('مرحبًا '+(profile?.display_name||user.email)+(isOwner()?' 👑 (المالك)':'')+(profile?.is_banned?' — حسابك موقوف':'')):'';
+ $('ownerBtn').classList.toggle('hidden',!isOwner());$('logoutBtn').classList.toggle('hidden',!user);
+ $('authBtn').textContent=user?'حسابي':'تسجيل الدخول';await loadFavs();await loadListings()}
+$('signupBtn').onclick=async()=>{const email=$('aEmail').value.trim(),password=$('aPass').value;
+ const{data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:$('aName').value.trim().slice(0,80)},emailRedirectTo:location.origin}});
+ say(error?('خطأ: '+error.message):(data.session?'تم إنشاء حسابك ودخولك بنجاح ✅':'تم إنشاء الحساب ✅ أكّد بريدك من الرسالة التي وصلتك ثم سجّل الدخول.'));refreshAuth()};
+$('loginBtn').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('aEmail').value.trim(),password:$('aPass').value});
+ say(error?('خطأ في الدخول: '+error.message):'تم تسجيل الدخول ✅');await refreshAuth();if(!error)show(isOwner()?'owner':'browse')};
+$('googleBtn').onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});
+ if(error)say('دخول Google غير مفعّل بعد: '+error.message)};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();await refreshAuth();show('browse');say('تم تسجيل الخروج')};
+$('saveListing').onclick=async()=>{if(!user)return say('سجّل الدخول أولًا لنشر عرض.'),show('auth');
+ if(profile?.is_banned&&!isOwner())return say('حسابك موقوف من الإدارة.');
+ let image_url=listings.find(l=>l.id===$('lId').value)?.image_url||null;const file=$('lImg').files[0];
+ if(file){if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))return say('نوع الصورة غير مسموح.');
+  if(file.size>5*1024*1024)return say('الصورة أكبر من 5MB.');
+  const path=user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-60);
+  const{error:ue}=await sb.storage.from('listing-images').upload(path,file,{contentType:file.type});
+  if(ue)return say('خطأ رفع الصورة: '+ue.message);
+  image_url=sb.storage.from('listing-images').getPublicUrl(path).data.publicUrl}
+ const row={owner_id:user.id,title:$('lTitle').value.trim().slice(0,120),category:$('lCat').value,offer_type:$('lOffer').value,
+ condition:$('lCond').value,grade:$('lGrade').value.trim().slice(0,80),subject:$('lSubject').value.trim().slice(0,80),
+ city:$('lCity').value.trim().slice(0,80),price:$('lPrice').value?Number($('lPrice').value):null,
+ description:$('lDesc').value.trim().slice(0,2000),image_url};
+ if(row.title.length<3||row.city.length<2)return say('أدخل اسمًا (3 أحرف+) ومدينة.');
+ const id=$('lId').value;let error;
+ if(id){const r=await sb.from('listings').update(row).eq('id',id);error=r.error}
+ else{const r=await sb.from('listings').insert(row);error=r.error}
+ if(error)return say('خطأ: '+error.message);
+ $('lId').value='';$('formTitle').textContent='عرض كتاب أو أداة';say('تم نشر/حفظ العرض بنجاح ✅');await loadListings();show('browse')};
+async function loadRequestsInto(el,all=false){if(!user){el.innerHTML='<p>سجّل الدخول أولًا.</p>';return}
+ const{data,error}=await sb.from('requests').select('*,listings(title),requester:profiles!requests_requester_id_fkey(display_name,email),owner:profiles!requests_owner_id_fkey(display_name,email)').order('created_at',{ascending:false}).limit(200);
+ if(error){el.innerHTML='<p>خطأ: '+esc(error.message)+'</p>';return}
+ el.innerHTML=(data||[]).map(r=>`<div class="card"><b>${esc(r.listings?.title||'عرض')}</b> — ${ST[r.status]||esc(r.status)}
+ <p class="muted">من: ${esc(r.requester?.display_name||'')} (${esc(r.requester?.email||'')})<br>إلى: ${esc(r.owner?.display_name||'')} (${esc(r.owner?.email||'')})</p>
+ <p>${esc(r.message||'')}</p><div class="actions">
+ <button class="alt" data-act="chat" data-id="${r.id}">💬 المحادثة</button>
+ ${r.owner_id===user.id||all?`<button data-act="reqst" data-id="${r.id}" data-v="accepted">قبول</button><button class="warn" data-act="reqst" data-id="${r.id}" data-v="rejected">رفض</button>`:''}
+ <button class="alt" data-act="reqst" data-id="${r.id}" data-v="completed">إتمام التبادل</button>
+ <button class="alt" data-act="rate" data-id="${r.id}" data-other="${r.requester_id===user.id?r.owner_id:r.requester_id}">⭐ تقييم الطرف الآخر</button>
+ ${all?`<button class="danger" data-act="delreq" data-id="${r.id}">حذف الطلب</button>`:''}</div>
+ <div id="chat-${r.id}" class="hidden"></div></div>`).join('')||'<p>لا توجد طلبات بعد.</p>'}
+function loadRequests(){loadRequestsInto($('myRequests'))}
+async function toggleChat(id){const box=$('chat-'+id);box.classList.toggle('hidden');if(box.classList.contains('hidden'))return;
+ const{data,error}=await sb.from('messages').select('*,profiles(display_name)').eq('request_id',id).order('created_at');
+ box.innerHTML=`<div class="chat">${error?esc(error.message):(data||[]).map(m=>`<p><b>${esc(m.profiles?.display_name||'مستخدم')}:</b> ${esc(m.body)}</p>`).join('')||'لا رسائل بعد.'}</div>
+ <div class="row"><input id="mi-${id}" maxlength="2000" placeholder="اكتب رسالة..."><button data-act="send" data-id="${id}">إرسال</button></div>`}
+async function loadOwner(){if(!isOwner())return say('هذه اللوحة للمالك فقط.');
+ const[us,ls,rs,ms]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('listings').select('*,profiles(display_name)').order('created_at',{ascending:false}),sb.from('requests').select('id'),sb.from('messages').select('id')]);
+ $('ownerStats').innerHTML=[['المستخدمون',us.data?.length||0],['العروض',ls.data?.length||0],['الطلبات',rs.data?.length||0],['الرسائل',ms.data?.length||0]].map(x=>`<div class="stat">${x[1]}<br><small>${x[0]}</small></div>`).join('');
+ $('ownerUsers').innerHTML=(us.data||[]).map(p=>`<div class="card"><b>${esc(p.display_name||'')}</b> — ${esc(p.email||'')} <span class="badge">${p.role==='owner'?'👑 مالك':'مستخدم'}</span>${p.is_banned?'<span class="badge">⛔ موقوف</span>':''}
+ ${p.email!==OWNER_EMAIL?`<div class="actions"><button class="${p.is_banned?'':'danger'}" data-act="ban" data-id="${p.id}" data-v="${p.is_banned?'0':'1'}">${p.is_banned?'إلغاء الإيقاف':'إيقاف المستخدم'}</button></div>`:''}</div>`).join('');
+ listings=ls.data||listings;$('ownerListings').innerHTML=listings.map(l=>card(l,true)).join('')||'<p>لا عروض.</p>';
+ loadRequestsInto($('ownerRequests'),true)}
+document.body.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
+ if(act==='fav'){if(favs.has(id)){await sb.from('favorites').delete().eq('user_id',user.id).eq('listing_id',id);favs.delete(id)}
+  else{const{error}=await sb.from('favorites').insert({user_id:user.id,listing_id:id});if(error)return say(error.message);favs.add(id)}renderBrowse();renderFavs()}
+ if(act==='del'){if(!confirm('حذف هذا العرض نهائيًا؟'))return;const{error}=await sb.from('listings').delete().eq('id',id);
+  say(error?('خطأ: '+error.message):'تم الحذف ✅');await loadListings();if(isOwner())loadOwner()}
+ if(act==='edit'){const l=listings.find(x=>x.id===id);if(!l)return;$('lId').value=l.id;$('formTitle').textContent='تعديل العرض';
+  $('lTitle').value=l.title;$('lCat').value=l.category;$('lOffer').value=l.offer_type;$('lCond').value=l.condition;
+  $('lGrade').value=l.grade||'';$('lSubject').value=l.subject||'';$('lCity').value=l.city;$('lPrice').value=l.price||'';$('lDesc').value=l.description||'';show('new')}
+ if(act==='request'){const l=listings.find(x=>x.id===id);const message=prompt('رسالة لصاحب العرض:','مرحبًا، أرغب في تبادل هذا العرض.');if(message===null)return;
+  const{error}=await sb.from('requests').insert({listing_id:id,requester_id:user.id,owner_id:l.owner_id,message:message.slice(0,1000)});
+  say(error?('خطأ: '+error.message):'تم إرسال طلب التبادل ✅ تابع المحادثة من «طلباتي».')}
+ if(act==='chat')toggleChat(id);
+ if(act==='send'){const inp=$('mi-'+id),body=inp.value.trim().slice(0,2000);if(!body)return;
+  const{error}=await sb.from('messages').insert({request_id:id,sender_id:user.id,body});
+  if(error)return say('خطأ: '+error.message);$('chat-'+id).classList.add('hidden');toggleChat(id)}
+ if(act==='reqst'){const{error}=await sb.from('requests').update({status:b.dataset.v}).eq('id',id);
+  say(error?('خطأ: '+error.message):'تم تحديث حالة الطلب ✅');loadRequests();if(isOwner())loadRequestsInto($('ownerRequests'),true)}
+ if(act==='delreq'){if(!confirm('حذف الطلب ومحادثته؟'))return;const{error}=await sb.from('requests').delete().eq('id',id);
+  say(error?('خطأ: '+error.message):'تم حذف الطلب');loadOwner()}
+ if(act==='rate'){const stars=Number(prompt('التقييم من 1 إلى 5 نجوم:','5'));if(!(stars>=1&&stars<=5))return;
+  const comment=prompt('تعليق (اختياري):','')||'';
+  const{error}=await sb.from('ratings').insert({request_id:id,rater_id:user.id,rated_id:b.dataset.other,stars,comment:comment.slice(0,500)});
+  say(error?('خطأ: '+error.message):'شكرًا! تم حفظ تقييمك ⭐')}
+ if(act==='ban'){const{error}=await sb.from('profiles').update({is_banned:b.dataset.v==='1'}).eq('id',id);
+  say(error?('خطأ: '+error.message):'تم تحديث حالة المستخدم ✅');loadOwner()}});
+sb.auth.onAuthStateChange(()=>refreshAuth());
+refreshAuth();
+</script>
+</body>
+</html>
