@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--muted);padding:24px 18px 34px}.detail h2{ma
 <div id="msg" class="hidden" role="alert"><span id="msgText"></span><button id="msgClose" type="button">إغلاق</button></div>
 <section id="view-browse" aria-labelledby="browseTitle"><h2 id="browseTitle" class="hidden">تصفح العروض</h2>
 <div class="card"><div class="row">
-<div><label for="q">البحث</label><input id="q" maxlength="80" placeholder="ابحث بالاسم أو المادة أو المدينة"></div>
+<div><label for="q">البحث</label><input id="q" maxlength="80" placeholder="الاسم أو المادة أو المدينة"></div>
 <div><label for="fCat">النوع</label><select id="fCat"><option value="">كل الأنواع</option><option value="book">كتب</option><option value="tool">أدوات</option></select></div>
 <div><label for="fOffer">طريقة العرض</label><select id="fOffer"><option value="">كل طرق العرض</option><option value="exchange">تبادل</option><option value="gift">إهداء</option><option value="symbolic_sale">بيع رمزي</option></select></div>
 <div><label for="fCity">المدينة</label><input id="fCity" maxlength="80" placeholder="مثال: القاهرة"></div>
@@ -95,7 +95,7 @@ footer{text-align:center;color:var(--muted);padding:24px 18px 34px}.detail h2{ma
 const SUPABASE_URL='https://fumdcvdqdktzkwtpcgwn.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_8A9bvb0aaBcnpxZLFnsS_Q_GIK5QNSj';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let user=null,profile=null,listings=[],favs=new Set(),myRequestListings=new Set(),authMode='login',refreshing=false,msgTimer=null;
+let user=null,profile=null,listings=[],favs=new Set(),myRequestListings=new Set(),authMode='login',refreshing=false,refreshQueued=false,msgTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
@@ -159,12 +159,12 @@ async function loadFavs(){favs=new Set();if(!user)return;const{data}=await sb.fr
 async function loadMyRequestIds(){myRequestListings=new Set();if(!user)return;const{data}=await sb.from('requests').select('listing_id,status').eq('requester_id',user.id);(data||[]).filter(r=>r.status!=='rejected').forEach(r=>myRequestListings.add(r.listing_id))}
 function renderAuth(){const logged=!!user;$('authForms').classList.toggle('hidden',logged);$('accountBox').classList.toggle('hidden',!logged);
  if(logged){$('accEmail').textContent=user.email||'';$('accState').textContent=profile?.is_banned&&!isAdmin()?'موقوف':'نشط';$('pName').value=profile?.display_name||'';$('pCity').value=profile?.city||''}}
-async function refreshAuth(){if(refreshing)return;refreshing=true;try{const{data}=await sb.auth.getSession();user=data.session?.user||null;profile=null;
+async function refreshAuth(){if(refreshing){refreshQueued=true;return}refreshing=true;try{const{data}=await sb.auth.getSession();user=data.session?.user||null;profile=null;
  if(user){let r=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).maybeSingle();profile=r.data;
   if(!profile){const name=user.user_metadata?.display_name||'مستخدم';await sb.from('profiles').insert({id:user.id,display_name:name});r=await sb.from('profiles').select('id,display_name,city,role,is_banned').eq('id',user.id).maybeSingle();profile=r.data}}
  $('who').textContent=user?('مرحبًا '+(profile?.display_name||'بك')+(profile?.is_banned&&!isAdmin()?' — حسابك موقوف':'')):'';
  $('ownerBtn').classList.toggle('hidden',!isAdmin());$('authBtn').textContent=user?'حسابي':'تسجيل الدخول';renderAuth();await loadFavs();await loadMyRequestIds();await loadListings();
- }finally{refreshing=false;$('loader').classList.add('hidden')}}
+ }finally{refreshing=false;$('loader').classList.add('hidden');if(refreshQueued){refreshQueued=false;refreshAuth()}}}
 function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('tabLogin').classList.toggle('active',!signup);$('tabSignup').classList.toggle('active',signup);$('nameWrap').classList.toggle('hidden',!signup);$('confirmWrap').classList.toggle('hidden',!signup);$('forgotBtn').classList.toggle('hidden',signup);$('authTitle').textContent=signup?'إنشاء حساب جديد':'تسجيل الدخول';$('authSubmit').textContent=signup?'إنشاء الحساب':'دخول';$('aPass').autocomplete=signup?'new-password':'current-password';['aName','aEmail','aPass','aPass2'].forEach(id=>setErr(id,''))}
 $('tabLogin').onclick=()=>setAuthMode('login');$('tabSignup').onclick=()=>setAuthMode('signup');
 document.querySelectorAll('[data-toggle-pass]').forEach(b=>b.onclick=()=>{const f=$(b.dataset.togglePass);const showPass=f.type==='password';f.type=showPass?'text':'password';b.textContent=showPass?'إخفاء':'إظهار';f.focus()});
