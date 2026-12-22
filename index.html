@@ -63,7 +63,7 @@ footer{text-align:center;color:var(--muted);padding:24px 18px 34px}.detail h2{ma
 <div id="confirmWrap" class="hidden"><label for="aPass2">تأكيد كلمة المرور</label><div class="passwrap"><input id="aPass2" type="password" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" class="alt" data-toggle-pass="aPass2">إظهار</button></div><div class="err" data-err="aPass2"></div></div>
 <div class="actions"><button id="authSubmit" type="submit">دخول</button></div>
 <button id="forgotBtn" type="button" class="linklike">نسيت كلمة المرور؟</button>
-<p class="muted">بعد إنشاء الحساب قد تصلك رسالة تأكيد على بريدك؛ أكّدها ثم سجّل الدخول.</p></form>
+<p class="muted">أنشئ حسابك وستدخل مباشرة دون انتظار رسالة تأكيد.</p></form>
 <form id="forgotForm" class="hidden" novalidate><h3>استعادة كلمة المرور</h3><label for="rEmail">البريد الإلكتروني</label><input id="rEmail" type="email" maxlength="254" autocomplete="email" dir="ltr"><div class="err" data-err="rEmail"></div><div class="actions"><button type="submit">إرسال رابط الاستعادة</button><button type="button" id="forgotBack" class="alt">رجوع</button></div></form>
 <form id="resetForm" class="hidden" novalidate><h3>تعيين كلمة مرور جديدة</h3><label for="nPass">كلمة المرور الجديدة</label><div class="passwrap"><input id="nPass" type="password" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" class="alt" data-toggle-pass="nPass">إظهار</button></div><div class="err" data-err="nPass"></div><label for="nPass2">تأكيد كلمة المرور الجديدة</label><input id="nPass2" type="password" minlength="8" maxlength="72" autocomplete="new-password"><div class="err" data-err="nPass2"></div><div class="actions"><button type="submit">حفظ كلمة المرور</button></div></form>
 </div>
@@ -109,7 +109,7 @@ function errAr(error){const m=String(error?.message||error||'').toLowerCase();
  if(m.includes('already registered')||m.includes('already exists'))return 'هذا البريد مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.';
  if(m.includes('password should be')||m.includes('weak password'))return 'كلمة المرور قصيرة أو ضعيفة. استخدم 8 أحرف على الأقل.';
  if(m.includes('invalid format')||m.includes('validate email')||m.includes('invalid email'))return 'صيغة البريد الإلكتروني غير صحيحة.';
- if(m.includes('rate limit')||m.includes('too many'))return 'محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مجددًا.';
+ if(m.includes('email rate limit'))return 'بلغنا حد إرسال رسائل البريد مؤقتًا (رسالتان في الساعة). انتظر ساعة أو جرّب لاحقًا.';if(m.includes('rate limit')||m.includes('too many'))return 'محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مجددًا.';
  if(m.includes('duplicate')||m.includes('unique'))return 'هذا الإجراء مسجل بالفعل، ولم يتم تكراره.';
  if(m.includes('row-level security')||m.includes('permission')||m.includes('not authorized'))return 'ليست لديك صلاحية تنفيذ هذا الإجراء.';
  if(m.includes('failed to fetch')||m.includes('network'))return 'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مجددًا.';
@@ -178,7 +178,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();const name=
  const btn=$('authSubmit');busy(btn,true,authMode==='signup'?'جارٍ إنشاء الحساب…':'جارٍ تسجيل الدخول…');
  try{if(authMode==='signup'){const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
    if(error)say(errAr(error));else if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)say('هذا البريد مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.');
-   else if(data.session){say('تم إنشاء حسابك وتسجيل دخولك بنجاح.',true);await refreshAuth();show('browse')}else say('تم إنشاء الحساب. أكّد بريدك من الرسالة التي وصلتك، ثم سجّل الدخول.',true)}
+   else if(data.session){say('تم إنشاء حسابك وتسجيل دخولك بنجاح.',true);await refreshAuth();show('browse')}else say('تم إنشاء الحساب. سجّل الدخول الآن ببريدك وكلمة المرور.',true)}
   else{const{error}=await sb.auth.signInWithPassword({email,password:pass});if(error)say(errAr(error));else{say('تم تسجيل الدخول بنجاح.',true);await refreshAuth();show(isAdmin()?'owner':'browse')}}}
  finally{busy(btn,false)}});
 $('forgotBtn').onclick=()=>{$('authForm').classList.add('hidden');$('forgotForm').classList.remove('hidden');$('rEmail').value=$('aEmail').value;$('rEmail').focus()};
