@@ -191,7 +191,7 @@ $('resetForm').addEventListener('submit',async e=>{e.preventDefault();const p=$(
 $('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!user)return;const name=$('pName').value.trim(),city=$('pCity').value.trim();let ok=setErr('pName',name.length>=2?'':'أدخل اسمًا من حرفين على الأقل.');ok=setErr('pCity',city.length>=2?'':'أدخل اسم المدينة.')&&ok;if(!ok)return;
  const{error}=await sb.from('profiles').update({display_name:name,city}).eq('id',user.id);if(error)say(errAr(error));else{say('تم حفظ بياناتك.',true);await refreshAuth()}});
 $('myOffersBtn').onclick=()=>show('mine');
-$('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;profile=null;await refreshAuth();show('browse');say('تم تسجيل الخروج.',true)};
+$('logoutBtn').onclick=async()=>{user=null;profile=null;favs=new Set();myRequestListings=new Set();renderBrowse();renderMine();renderFavs();await sb.auth.signOut();await refreshAuth();show('browse');say('تم تسجيل الخروج.',true)};
 function togglePrice(){const sale=$('lOffer').value==='symbolic_sale';$('priceWrap').classList.toggle('hidden',!sale);if(!sale){$('lPrice').value='';setErr('lPrice','')}}
 $('lOffer').addEventListener('change',togglePrice);$('lDesc').addEventListener('input',()=>$('descCount').textContent=$('lDesc').value.length);
 $('lImg').addEventListener('change',()=>{const f=$('lImg').files[0];setErr('lImg','');if(!f)return;
